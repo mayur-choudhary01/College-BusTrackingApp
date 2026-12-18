@@ -9,7 +9,7 @@ function LiveApp() {
       <h1>College Bus Tracking System</h1>
 
       {/* <GpsPractise /> */}
-      <DriverTracking setposition={setPosition}/>
+      <DriverTracking setPosition={setPosition}/>
       <GpsPractise position={position}/>
     </div>
   );
