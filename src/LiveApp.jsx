@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useState } from 'react';
+import DriverTracking from './component/DriverTracking';
+import GpsPractise from './component/GpsPractise';
+
 function LiveApp() {
   const [position,setposition] = useState(null);
   return (
