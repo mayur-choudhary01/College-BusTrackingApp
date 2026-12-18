@@ -1,7 +1,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 
-function DriverTracking() {
+function DriverTracking({setPosition}) {
 
     const watchGps = useRef(null);
 
@@ -28,14 +28,14 @@ function DriverTracking() {
                 const lng = location.coords.longitude;
                 const accuracy = location.coords.accuracy;
 
-                setPosition({
+                // Coordinates parent component ko bhejna
+                setPosition([lat, lng]);
+               console.log({
                     latitude: lat,
                     longitude: lng,
-                    accuracy: accuracy,
-                    timestamp: new Date().toLocaleTimeString()
+                    accuracy: accuracy
                 });
 
-                setTracking(true);
             },
 
             (error) => {

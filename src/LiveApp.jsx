@@ -3,13 +3,13 @@ import DriverTracking from './component/DriverTracking';
 import GpsPractise from './component/GpsPractise';
 
 function LiveApp() {
-  const [position,setposition] = useState(null);
+  const [position,setPosition] = useState(null);
   return (
     <div>
       <h1>College Bus Tracking System</h1>
 
       {/* <GpsPractise /> */}
-      <DriverTracking setposition={setposition}/>
+      <DriverTracking setposition={setPosition}/>
       <GpsPractise position={position}/>
     </div>
   );
