@@ -5,7 +5,6 @@ function DriverTracking({setPosition}) {
 
     const watchGps = useRef(null);
 
-    const [position, setPosition] = useState(null);
     const [tracking, setTracking] = useState(false);
     const [error, setError] = useState('');
 
@@ -86,16 +85,16 @@ function DriverTracking({setPosition}) {
                 Stop Tracking
             </button>
 
-            {position && (
-                <div>
-                    <h3>Current Location</h3>
+           {position && (
+    <div>
+        <h3>Current Location</h3>
 
-                    <p>Latitude: {position.latitude}</p>
-                    <p>Longitude: {position.longitude}</p>
-                    <p>Accuracy: {position.accuracy} meters</p>
-                    <p>Updated: {position.timestamp}</p>
-                </div>
-            )}
+        <p>Latitude: {position.latitude}</p>
+        <p>Longitude: {position.longitude}</p>
+        <p>Accuracy: {position.accuracy} meters</p>
+        <p>Updated: {position.timestamp}</p>
+    </div>
+)}
 
             {error && <p>{error}</p>}
         </div>
