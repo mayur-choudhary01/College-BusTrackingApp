@@ -1,6 +1,5 @@
 
 import DriverTracking from './component/DriverTracking';
-import GpsPractise from './component/GpsPractise';
 
 function LiveApp() {
   return (
