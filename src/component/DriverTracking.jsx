@@ -70,35 +70,24 @@ function DriverTracking({setPosition}) {
     }, []);
 
     return (
-        <div>
-            <h2>Driver Tracking</h2>
-
-            <p>
-                Status: {tracking ? 'Tracking Active' : 'Stopped'}
-            </p>
-
-            <button onClick={handleStart}>
-                Start Tracking
-            </button>
-
-            <button onClick={handleStop}>
-                Stop Tracking
-            </button>
-
-           {position && (
     <div>
-        <h3>Current Location</h3>
+        <h2>Driver Tracking</h2>
 
-        <p>Latitude: {position.latitude}</p>
-        <p>Longitude: {position.longitude}</p>
-        <p>Accuracy: {position.accuracy} meters</p>
-        <p>Updated: {position.timestamp}</p>
+        <p>
+            Status: {tracking ? 'Tracking Active' : 'Stopped'}
+        </p>
+
+        <button onClick={handleStart}>
+            Start Tracking
+        </button>
+
+        <button onClick={handleStop}>
+            Stop Tracking
+        </button>
+
+        {error && <p>{error}</p>}
     </div>
-)}
-
-            {error && <p>{error}</p>}
-        </div>
-    );
+);
 }
 
 export default DriverTracking;
