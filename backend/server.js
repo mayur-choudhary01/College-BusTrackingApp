@@ -16,6 +16,7 @@ const allowedOrigins = [
   "https://college-bus-tracking-app-two.vercel.app",
 
   "https://college-bus-tracking-bc2xlnhv3-mayur-431e.vercel.app",
+  "https://college-bus-tracking-2oxw9vkwl-mayur-431e.vercel.app"
 ];
 const corsOptions = {
     origin: allowedOrigins,
