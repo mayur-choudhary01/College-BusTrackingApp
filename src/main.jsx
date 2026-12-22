@@ -6,6 +6,6 @@ import LiveApp from './LiveApp.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <LiveApp />
+    <App/>
   </StrictMode>,
 )

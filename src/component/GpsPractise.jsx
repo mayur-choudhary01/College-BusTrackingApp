@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { useEffect } from 'react';
+import SmoothMarker from './SmoothMarker';
 delete L.Icon.Default.prototype._getIconUrl;
 
 L.Icon.Default.mergeOptions({
@@ -11,30 +11,12 @@ L.Icon.Default.mergeOptions({
 import {
     MapContainer,
     TileLayer,
-    Marker,
-    Popup,
-    useMap
 } from 'react-leaflet';
 
 import 'leaflet/dist/leaflet.css';
 
 // Map ko received GPS position ke according move karna
-function UpdateMap({ position }) {
 
-    const map = useMap();
-
-    useEffect(() => {
-
-        if (!position) return;
-
-        map.flyTo(position, 16, {
-            duration: 1
-        });
-
-    }, [position, map]);
-
-    return null;
-}
 
 const GpsPractise = ({ position }) => {
 
@@ -46,21 +28,20 @@ const GpsPractise = ({ position }) => {
             <MapContainer
                 center={[22.7196, 75.8577]}
                 zoom={13}
-                style={{ height: '500px', width: '100%' }}
+                style={{ height: '500px',
+                         width: '100%',
+                         borderRadius:'30px',
+                        border:'2px solid white'}}
             >
 
                 <TileLayer
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
 
-                <UpdateMap position={position} />
+                
 
                 {position && (
-                    <Marker position={position}>
-                        <Popup>
-                            Driver Current Location
-                        </Popup>
-                    </Marker>
+                   <SmoothMarker position={position}/>
                 )}
 
             </MapContainer>
