@@ -23,14 +23,16 @@ const [busLocation, setBusLocation] = useState(null);
     return (
         <div>
              <h1>Passenger Live Bus Tracking</h1>
-             {position ?(
-                <GpsPractise position={position}/>,
+            {position ? (
+                <>
+                    <GpsPractise position={position} />
 
-                <p>Latitude: {busLocation.latitude}</p>,
-      <p>Longitude: {busLocation.longitude}</p>
-             ):(
-                <p>waiting for GPS Location</p>
-             )}
+                    <p>Latitude: {busLocation.latitude}</p>
+                    <p>Longitude: {busLocation.longitude}</p>
+                </>
+            ) : (
+                <p>Waiting for GPS Location</p>
+            )}
 
         </div>
     );
