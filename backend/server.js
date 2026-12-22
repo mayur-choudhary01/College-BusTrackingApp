@@ -8,19 +8,27 @@ const app = express();
 // CORS ek browser security mechanism hai jo decide karta hai ki ek origin se chalne
 //  wali website ko doosre origin ke server
 //   se response access karne ki permission hai ya nahi.
-app.use(
-  cors({
-    origin: "http://localhost:5173",
-  }),
-);
 
 //  socket.ic connection code 12 to 31 line
+
+const allowedOrigins = [
+    "http://localhost:5173",
+    // New Vercel URL baad mein yahan add karenge
+];
+
+const corsOptions = {
+    origin: allowedOrigins,
+    methods: ["GET", "POST"],
+};
+
+app.use(cors(corsOptions));
+
 const server = http.createServer(app);
+
 const io = new Server(server, {
-  cors: {
-    origin: "http://localhost:5173",
-  },
+    cors: corsOptions,
 });
+
 io.on("connection", (socket) => {
   console.log("user connected", socket.id);
 
@@ -66,6 +74,8 @@ app.get("/", (req, res) => {
 //     res.send(`bus id ${req.query.number} driver name is${req.query.name}`)
 // })
 
-server.listen(5000, () => {
-  console.log("Server running on port 5000");
+const PORT = process.env.PORT || 5000;
+
+server.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
 });
