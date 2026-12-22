@@ -12,8 +12,13 @@ const app = express();
 //  socket.ic connection code 12 to 31 line
 
 const allowedOrigins = [
-    "http://localhost:5173",
-    "https://college-bus-tracking-app-two.vercel.app",
+  "http://localhost:5173",
+
+  // Vercel Production Domain
+  "https://college-bus-tracking-app-two.vercel.app",
+
+  // Current Vercel Deployment URL
+  "https://college-bus-tracking-erxlbn15o-mayur-431e.vercel.app",
 ];
 
 const corsOptions = {
