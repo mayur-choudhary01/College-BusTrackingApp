@@ -13,7 +13,7 @@ const app = express();
 
 const allowedOrigins = [
     "http://localhost:5173",
-    // New Vercel URL baad mein yahan add karenge
+    "https://college-bus-tracking-app-two.vercel.app",
 ];
 
 const corsOptions = {
