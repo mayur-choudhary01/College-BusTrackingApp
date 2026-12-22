@@ -10,17 +10,15 @@ const app = express();
 //   se response access karne ki permission hai ya nahi.
 
 //  socket.ic connection code 12 to 31 line
-
 const allowedOrigins = [
   "http://localhost:5173",
 
-  // Vercel Production Domain
   "https://college-bus-tracking-app-two.vercel.app",
 
-  // Current Vercel Deployment URL
   "https://college-bus-tracking-erxlbn15o-mayur-431e.vercel.app",
-];
 
+  "https://college-bus-tracking-5p81iimw3-mayur-431e.vercel.app",
+];
 const corsOptions = {
     origin: allowedOrigins,
     methods: ["GET", "POST"],
