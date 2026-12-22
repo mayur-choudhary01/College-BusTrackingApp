@@ -3,7 +3,7 @@ import GpsPractise from '../component/GpsPractise';
 import socket from '../socket';
 
 function PassengerPage() {
-
+const [busLocation, setBusLocation] = useState(null);
     const [position,setPosition] = useState(null);
     useEffect(()=>{
         socket.on('bus-location',(data)=>{
@@ -12,6 +12,8 @@ function PassengerPage() {
                 data.latitude,
                 data.longitude
             ]);
+
+    setBusLocation(data);
         });
 
         return ()=>{
@@ -22,7 +24,10 @@ function PassengerPage() {
         <div>
              <h1>Passenger Live Bus Tracking</h1>
              {position ?(
-                <GpsPractise position={position}/>
+                <GpsPractise position={position}/>,
+
+                <p>Latitude: {busLocation.latitude}</p>,
+      <p>Longitude: {busLocation.longitude}</p>
              ):(
                 <p>waiting for GPS Location</p>
              )}
