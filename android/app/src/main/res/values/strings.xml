@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">College Bus Tracking</string>
+    <string name="title_activity_main">College Bus Tracking</string>
+    <string name="package_name">com.mayur.collegebustracking</string>
+    <string name="custom_url_scheme">com.mayur.collegebustracking</string>
+</resources>
