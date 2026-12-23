@@ -5,7 +5,8 @@ import PassengerPage from './pages/PassengerPage';
 
 function App() {
     const isAndroidApp = window.location.protocol === 'capacitor:';
-
+     { console.log("Current URL:", window.location.href);
+console.log("Protocol:", window.location.protocol);}
     return (
         <div>
         <BrowserRouter>
@@ -25,8 +26,7 @@ function App() {
             </Routes>
         </BrowserRouter>
        
-        console.log("Current URL:", window.location.href);
-console.log("Protocol:", window.location.protocol);
+  
 </div>
     );
 }
