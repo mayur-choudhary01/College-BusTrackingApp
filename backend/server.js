@@ -14,7 +14,8 @@ const allowedOrigins = [
   "http://localhost:5173",
   "https://localhost",
   "https://college-bus-tracking-app-two.vercel.app",
-  "https://college-bus-tracking-iivbp2f7t-mayur-431e.vercel.app"
+  "https://college-bus-tracking-iivbp2f7t-mayur-431e.vercel.app",
+  "https://college-bus-tracking-app-git-main-mayur-431e.vercel.app/"
 ];
 const corsOptions = {
     origin: allowedOrigins,
