@@ -7,6 +7,7 @@ function App() {
     const isAndroidApp = window.location.protocol === 'capacitor:';
 
     return (
+        <div>
         <BrowserRouter>
             <Routes>
                 <Route
@@ -23,6 +24,10 @@ function App() {
                 <Route path="/passenger" element={<PassengerPage />} />
             </Routes>
         </BrowserRouter>
+       
+        console.log("Current URL:", window.location.href);
+console.log("Protocol:", window.location.protocol);
+</div>
     );
 }
 
