@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import GpsPractise from '../component/GpsPractise';
 import socket from '../socket';
-import './PassengerPage.css';
+import './passengerPage.css';
 
 function PassengerPage() {
     const [busLocation, setBusLocation] = useState(null);
