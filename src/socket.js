@@ -9,6 +9,7 @@ const socket = io(SOCKET_URL, {
     reconnection: true,
     reconnectionAttempts: Infinity,
     reconnectionDelay: 2000,
+    transports: ["websocket"]
 });
 
 socket.on("connect", () => {
