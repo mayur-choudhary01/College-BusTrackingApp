@@ -4,12 +4,13 @@ const SOCKET_URL =
     import.meta.env.VITE_SOCKET_URL ||
     "http://localhost:5000";
 
+    console.log("ACTUAL SOCKET URL:", SOCKET_URL);
 const socket = io(SOCKET_URL, {
     autoConnect: true,
     reconnection: true,
     reconnectionAttempts: Infinity,
     reconnectionDelay: 2000,
-    transports: ["websocket"]
+    transports: ["polling", "websocket"]
 });
 
 socket.on("connect", () => {
