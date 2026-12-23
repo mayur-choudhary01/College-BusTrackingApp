@@ -7,6 +7,7 @@ function App() {
     const isAndroidApp = window.location.protocol === 'capacitor:';
      { console.log("Current URL:", window.location.href);
 console.log("Protocol:", window.location.protocol);}
+alert(window.location.href);
     return (
         <div>
         <BrowserRouter>
