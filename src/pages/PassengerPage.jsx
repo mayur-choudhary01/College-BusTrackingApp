@@ -1,56 +1,58 @@
-import {useState,useEffect} from 'react';
+
+import { useState, useEffect } from 'react';
 import GpsPractise from '../component/GpsPractise';
 import socket from '../socket';
 
 function PassengerPage() {
-const [busLocation, setBusLocation] = useState(null);
-    const [position,setPosition] = useState(null);
-   useEffect(() => {
-    socket.on("connect", () => {
-        console.log("Passenger connected:", socket.id);
-    });
+    const [busLocation, setBusLocation] = useState(null);
+    const [position, setPosition] = useState(null);
 
-    socket.on("connect_error", (error) => {
-        console.log("Socket error:", error.message);
-    });
-socket.on("bus-location", (data) => {
-    console.log("Passenger received:", data);
-    setPosition([data.latitude, data.longitude]);
-    setBusLocation(data);
-});
-    socket.on("bus-location", (data) => {
-        console.log("Passenger received:", data);
+    useEffect(() => {
+        const handleConnect = () => {
+            console.log("Passenger connected:", socket.id);
+        };
 
-        setPosition([
-            data.latitude,
-            data.longitude
-        ]);
+        const handleConnectError = (error) => {
+            console.log("Socket error:", error.message);
+        };
 
-        setBusLocation(data);
-    });
+        const handleBusLocation = (data) => {
+            console.log("Passenger received:", data);
 
-    return () => {
-        socket.off("connect");
-        socket.off("connect_error");
-        socket.off("bus-location");
-    };
-}, []);
+            setPosition([
+                data.latitude,
+                data.longitude
+            ]);
+
+            setBusLocation(data);
+        };
+
+        socket.on("connect", handleConnect);
+        socket.on("connect_error", handleConnectError);
+        socket.on("bus-location", handleBusLocation);
+
+        return () => {
+            socket.off("connect", handleConnect);
+            socket.off("connect_error", handleConnectError);
+            socket.off("bus-location", handleBusLocation);
+        };
+    }, []);
+
     return (
         <div>
-             <h1>Passenger Live Bus Tracking</h1>
+            <h1>Passenger Live Bus Tracking</h1>
+
             {position ? (
                 <>
                     <GpsPractise position={position} />
-
                     <p>Latitude: {busLocation.latitude}</p>
                     <p>Longitude: {busLocation.longitude}</p>
                 </>
             ) : (
                 <p>Waiting for GPS Location</p>
             )}
-
         </div>
     );
 }
 
-export default PassengerPage
+export default PassengerPage;
