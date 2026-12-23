@@ -38,21 +38,26 @@ function PassengerPage() {
         };
     }, []);
 
-    return (
-        <div>
-            <h1>Passenger Live Bus Tracking</h1>
+   
+      return (
+    <div>
+        <h1>Passenger Live Bus Tracking</h1>
 
-            {position ? (
-                <>
-                    <GpsPractise position={position} />
-                    <p>Latitude: {busLocation.latitude}</p>
-                    <p>Longitude: {busLocation.longitude}</p>
-                </>
-            ) : (
-                <p>Waiting for GPS Location</p>
-            )}
-        </div>
-    );
+        <GpsPractise
+            position={position || [22.7196, 75.8577]}
+        />
+
+        {busLocation ? (
+            <>
+                <p>Latitude: {busLocation.latitude}</p>
+                <p>Longitude: {busLocation.longitude}</p>
+            </>
+        ) : (
+            <p>Waiting for GPS Location</p>
+        )}
+    </div>
+);
+    
 }
 
 export default PassengerPage;
