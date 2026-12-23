@@ -56,6 +56,12 @@ function DriverTracking() {
                     const accuracy = location.coords.accuracy;
 
                     console.log("GPS SUCCESS:", lat, lng, accuracy);
+console.log("SOCKET CONNECTED:", socket.connected);
+
+                    console.log("SENDING LOCATION:", {
+    latitude: lat,
+    longitude: lng
+});
 
                     socket.emit("bus-location", {
                         busId: 101,
