@@ -5,8 +5,8 @@ import PassengerPage from './pages/PassengerPage';
 
 function App() {
     const isAndroidApp = window.location.protocol === 'capacitor:';
-     { console.log("Current URL:", window.location.href);
-console.log("Protocol:", window.location.protocol);}
+    window.location.pathname.includes('/driver') ||
+    window.location.hostname === 'localhost';
 alert(window.location.href);
     return (
         <div>
