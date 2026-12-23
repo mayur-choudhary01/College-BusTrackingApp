@@ -1,102 +1,148 @@
+
 import { useState, useRef, useEffect } from "react";
 import socket from "../socket";
-function DriverTracking({ setPosition }) {
-  const watchGps = useRef(null);
+import "./DriverTracking.css";
 
-  const [tracking, setTracking] = useState(false);
-  const [error, setError] = useState("");
+function DriverTracking() {
+    const watchGps = useRef(null);
 
-  function handleStart() {
-    if (watchGps.current !== null) return;
+    const [tracking, setTracking] = useState(false);
+    const [error, setError] = useState("");
 
-    if (!navigator.geolocation) {
-      setError("GPS is not supported");
-      return;
+    function handleStart() {
+        if (watchGps.current !== null) return;
+
+        if (!navigator.geolocation) {
+            setError("GPS is not supported");
+            return;
+        }
+
+        setError("");
+
+        watchGps.current = navigator.geolocation.watchPosition(
+            (location) => {
+                const lat = location.coords.latitude;
+                const lng = location.coords.longitude;
+                const accuracy = location.coords.accuracy;
+
+                socket.emit("bus-location", {
+                    busId: 101,
+                    latitude: lat,
+                    longitude: lng,
+                    accuracy: accuracy,
+                });
+
+                console.log({ latitude: lat, longitude: lng, accuracy });
+            },
+
+            (error) => {
+                setError(error.message);
+            },
+
+            {
+                enableHighAccuracy: true,
+                maximumAge: 0,
+                timeout: 15000,
+            }
+        );
+
+        setTracking(true);
     }
 
-    setError("");
+    function handleStop() {
+        if (watchGps.current !== null) {
+            navigator.geolocation.clearWatch(watchGps.current);
+            watchGps.current = null;
+        }
 
-    watchGps.current = navigator.geolocation.watchPosition(
-      (location) => {
-        const lat = location.coords.latitude;
-        const lng = location.coords.longitude;
-        const accuracy = location.coords.accuracy;
+        setTracking(false);
+    }
 
-        // Coordinates parent component ko bhejna
-    
-        // backend ko deta bhejna GPS Callback Using fetch
-        // fetch("http://localhost:5000/location", {
-        //   method: "POST",
+    useEffect(() => {
+        return () => {
+            if (watchGps.current !== null) {
+                navigator.geolocation.clearWatch(watchGps.current);
+            }
+        };
+    }, []);
 
-        //   headers: {
-        //     "Content-Type": "application/json",
-        //   },
+    return (
+        <div className="driver-dashboard">
 
-        //   body: JSON.stringify({
-        //     busId: 101,
-        //     longitude: lng,
-        //     accuracy: accuracy,
-        //   }),
-        // })
-        socket.emit("bus-location", {
-            busId: 101,
-            latitude: lat,
-            longitude: lng,
-            accuracy: accuracy,
-          })
-         
+            <header className="driver-header">
+                <div>
+                    <h2>DRIVER PORTAL</h2>
+                    <p>College Bus Tracking</p>
+                </div>
 
-        console.log({
-          latitude: lat,
-          longitude: lng,
-          accuracy: accuracy,
-        });
-      },
+                <span className="route-badge">
+                    ROUTE 12B ACTIVE
+                </span>
+            </header>
 
-      (error) => {
-        setError(error.message);
-      },
+            <main className="driver-content">
 
-      {
-        enableHighAccuracy: true,
-        maximumAge: 0,
-        timeout: 15000,
-      },
+                <section className="driver-title">
+                    <h1>Route 12B Driver</h1>
+                    <p>Welcome, Driver</p>
+                </section>
+
+                <section className="status-card">
+                    <div>
+                        <p>TRIP STATUS</p>
+
+                        <h2 className={tracking ? "live" : "stopped"}>
+                            {tracking ? "ON TRIP" : "STOP"}
+                        </h2>
+                    </div>
+
+                    <span className={tracking ? "live-dot" : "stop-dot"} />
+                </section>
+
+                <section className="location-card">
+                    <p>CURRENT ROUTE UPDATE</p>
+                    <h3>Crossed Vijay Nagar</h3>
+                </section>
+
+                <section className="trip-control">
+                    <button
+                        className={tracking ? "stop-button" : "start-button"}
+                        onClick={tracking ? handleStop : handleStart}
+                    >
+                        {tracking ? "STOP TRIP" : "START TRIP"}
+                    </button>
+
+                    <p>
+                        {tracking
+                            ? "GPS tracking is active"
+                            : "Start your trip to share live location"}
+                    </p>
+                </section>
+
+                <section className="updates-section">
+                    <h3>Trip Updates</h3>
+
+                    <div className="update-buttons">
+                        <button disabled>Heavy Traffic</button>
+                        <button disabled>Bus Breakdown</button>
+                        <button disabled>Bus Changed</button>
+                    </div>
+
+                    <p>Additional trip updates coming soon.</p>
+                </section>
+
+                <section className="map-preview">
+                    <h3>Map Preview</h3>
+                    <p>Live map will be available in a future update.</p>
+                </section>
+
+                {error && (
+                    <p className="error-message">{error}</p>
+                )}
+
+            </main>
+        </div>
     );
-
-    setTracking(true);
-  }
-
-  function handleStop() {
-    if (watchGps.current !== null) {
-      navigator.geolocation.clearWatch(watchGps.current);
-      watchGps.current = null;
-    }
-
-    setTracking(false);
-  }
-
-  useEffect(() => {
-    return () => {
-      if (watchGps.current !== null) {
-        navigator.geolocation.clearWatch(watchGps.current);
-      }
-    };
-  }, []);
-
-  return (
-    <div>
-      <h2>Driver Tracking</h2>
-
-      <p>Status: {tracking ? "Tracking Active" : "Stopped"}</p>
-
-      <button onClick={handleStart}>Start Tracking</button>
-
-      <button onClick={handleStop}>Stop Tracking</button>
-
-      {error && <p>{error}</p>}
-    </div>
-  );
 }
 
 export default DriverTracking;
