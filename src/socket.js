@@ -17,6 +17,9 @@ socket.on("connect", () => {
 
 socket.on("connect_error", (error) => {
     console.log("SOCKET ERROR:", error.message);
+    console.log("ERROR TYPE:", error.type);
+    console.log("ERROR DESCRIPTION:", error.description);
+    console.log("ERROR CONTEXT:", error.context);
 });
 
 socket.on("disconnect", (reason) => {
