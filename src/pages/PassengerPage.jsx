@@ -5,21 +5,32 @@ import socket from '../socket';
 function PassengerPage() {
 const [busLocation, setBusLocation] = useState(null);
     const [position,setPosition] = useState(null);
-    useEffect(()=>{
-        socket.on('bus-location',(data)=>{
-            console.log('passanger received',data)
-            setPosition([
-                data.latitude,
-                data.longitude
-            ]);
+   useEffect(() => {
+    socket.on("connect", () => {
+        console.log("Passenger connected:", socket.id);
+    });
 
-    setBusLocation(data);
-        });
+    socket.on("connect_error", (error) => {
+        console.log("Socket error:", error.message);
+    });
 
-        return ()=>{
-            socket.off('bus-location')
-        }
-    },[])
+    socket.on("bus-location", (data) => {
+        console.log("Passenger received:", data);
+
+        setPosition([
+            data.latitude,
+            data.longitude
+        ]);
+
+        setBusLocation(data);
+    });
+
+    return () => {
+        socket.off("connect");
+        socket.off("connect_error");
+        socket.off("bus-location");
+    };
+}, []);
     return (
         <div>
              <h1>Passenger Live Bus Tracking</h1>
