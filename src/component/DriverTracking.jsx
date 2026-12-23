@@ -1,6 +1,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import socket from "../socket";
+import { Geolocation } from "@capacitor/geolocation";
 import "./DriverTracking.css";
 
 function DriverTracking() {
@@ -9,67 +10,92 @@ function DriverTracking() {
     const [tracking, setTracking] = useState(false);
     const [error, setError] = useState("");
 
-    function handleStart() {
-        if (watchGps.current !== null) return;
+   async function handleStart() {
+    if (watchGps.current !== null) return;
 
-        if (!navigator.geolocation) {
-            setError("GPS is not supported");
+    try {
+        setError("");
+
+        // Step 1: Check location permission
+        let permission = await Geolocation.checkPermissions();
+
+        // Step 2: Request permission if needed
+        if (
+            permission.location !== "granted" &&
+            permission.coarseLocation !== "granted"
+        ) {
+            permission = await Geolocation.requestPermissions();
+        }
+
+        // Step 3: Check permission result
+        if (
+            permission.location !== "granted" &&
+            permission.coarseLocation !== "granted"
+        ) {
+            setError("Location permission denied");
             return;
         }
 
-        setError("");
-
-        watchGps.current = navigator.geolocation.watchPosition(
-            (location) => {
-                const lat = location.coords.latitude;
-                const lng = location.coords.longitude;
-                const accuracy = location.coords.accuracy;
-
-                socket.emit("bus-location", {
-                    busId: 101,
-                    latitude: lat,
-                    longitude: lng,
-                    accuracy: accuracy,
-                });
-
-                console.log({ latitude: lat, longitude: lng, accuracy });
-            },
-
-            (error) => {
-                  console.log("GPS ERROR:", error.code, error.message);
-
-                setError(error.message);
-            },
-            (location) => {
-    console.log("GPS SUCCESS:", location.coords);
-            },
-
+        // Step 4: Start GPS tracking
+        watchGps.current = await Geolocation.watchPosition(
             {
                 enableHighAccuracy: true,
-                maximumAge: 0,
                 timeout: 15000,
+                maximumAge: 0
+            },
+            (location, error) => {
+                if (error) {
+                    console.log("GPS ERROR:", error);
+                    setError(error.message);
+                    return;
+                }
+
+                if (location) {
+                    const lat = location.coords.latitude;
+                    const lng = location.coords.longitude;
+                    const accuracy = location.coords.accuracy;
+
+                    console.log("GPS SUCCESS:", lat, lng, accuracy);
+
+                    socket.emit("bus-location", {
+                        busId: 101,
+                        latitude: lat,
+                        longitude: lng,
+                        accuracy: accuracy
+                    });
+                }
             }
         );
 
         setTracking(true);
+
+    } catch (error) {
+        console.log("LOCATION ERROR:", error);
+        setError(error.message);
+    }
+}
+
+    async function handleStop() {
+    if (watchGps.current !== null) {
+        await Geolocation.clearWatch({
+            id: watchGps.current
+        });
+
+        watchGps.current = null;
     }
 
-    function handleStop() {
+    setTracking(false);
+}
+
+   useEffect(() => {
+    return () => {
         if (watchGps.current !== null) {
-            navigator.geolocation.clearWatch(watchGps.current);
-            watchGps.current = null;
+            Geolocation.clearWatch({
+                id: watchGps.current
+            });
         }
-
-        setTracking(false);
-    }
-
-    useEffect(() => {
-        return () => {
-            if (watchGps.current !== null) {
-                navigator.geolocation.clearWatch(watchGps.current);
-            }
-        };
-    }, []);
+    };
+}, []);
 
     return (
         <div className="driver-dashboard">
