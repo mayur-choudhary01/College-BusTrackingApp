@@ -13,7 +13,11 @@ const [busLocation, setBusLocation] = useState(null);
     socket.on("connect_error", (error) => {
         console.log("Socket error:", error.message);
     });
-
+socket.on("bus-location", (data) => {
+    console.log("Passenger received:", data);
+    setPosition([data.latitude, data.longitude]);
+    setBusLocation(data);
+});
     socket.on("bus-location", (data) => {
         console.log("Passenger received:", data);
 
