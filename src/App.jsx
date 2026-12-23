@@ -1,22 +1,22 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 
 import DriverPage from './pages/DriverPage';
 import PassengerPage from './pages/PassengerPage';
 
 function App() {
-    const isAndroidApp = window.location.protocol === 'capacitor:';
-    window.location.pathname.includes('/driver') ||
-    window.location.hostname === 'localhost';
-alert(window.location.href);
+    const isNativeApp = Capacitor.isNativePlatform();
+
+    console.log("Native App:", isNativeApp);
+
     return (
-        <div>
         <BrowserRouter>
             <Routes>
                 <Route
                     path="/"
                     element={
                         <Navigate
-                            to={isAndroidApp ? "/driver" : "/passenger"}
+                            to={isNativeApp ? "/driver" : "/passenger"}
                             replace
                         />
                     }
@@ -26,9 +26,6 @@ alert(window.location.href);
                 <Route path="/passenger" element={<PassengerPage />} />
             </Routes>
         </BrowserRouter>
-       
-  
-</div>
     );
 }
 
