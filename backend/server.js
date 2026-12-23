@@ -13,7 +13,7 @@ const app = express();
 const allowedOrigins = [
   "http://localhost:5173",
   "https://college-bus-tracking-app-two.vercel.app",
-  "https://college-bus-tracking-4aqvxenfj-mayur-431e.vercel.app"
+  "https://college-bus-tracking-f2oe462qh-mayur-431e.vercel.app"
 ];
 const corsOptions = {
     origin: allowedOrigins,

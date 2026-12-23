@@ -36,7 +36,12 @@ function DriverTracking() {
             },
 
             (error) => {
+                  console.log("GPS ERROR:", error.code, error.message);
+
                 setError(error.message);
+            },
+            (location) => {
+    console.log("GPS SUCCESS:", location.coords);
             },
 
             {
