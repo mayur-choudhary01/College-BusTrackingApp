@@ -3,263 +3,111 @@ import GpsPractise from "../component/GpsPractise";
 import socket from "../socket";
 import "./passengerPage.css";
 
+// Sample data: baad mein backend se laana
+const BUS = { route: "Route 12B", id: "101", driver: "Rahul Kumar", phone: "+919876543210" };
+const STOPS = ["Depot", "Vijay Nagar Square", "Campus Gate"];
+
 function PassengerPage() {
-  const [busLocation, setBusLocation] = useState(null);
-  const [position, setPosition] = useState(null);
-  const [screen, setScreen] = useState("welcome"); // "welcome" | "map" | "journey"
+  const [bus, setBus] = useState(null);
+  const [screen, setScreen] = useState("welcome"); // welcome | map | journey
   const [searchId, setSearchId] = useState("");
-  const [lastUpdated, setLastUpdated] = useState("Waiting...");
+  const [seenAt, setSeenAt] = useState(null);
+  const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
-    const handleBusLocation = (data) => {
-      console.log("Passenger received:", data);
-      setPosition([data.latitude, data.longitude]);
-      setBusLocation(data);
-      setLastUpdated(
-        new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        })
-      );
+    const onLocation = (data) => {
+      setBus(data);
+      setSeenAt(Date.now());
     };
-
-    socket.on("connect", () => {
-      console.log("Passenger connected:", socket.id);
-    });
-
-    socket.on("bus-location", handleBusLocation);
-
+    socket.on("bus-location", onLocation);
+    const timer = setInterval(() => setNow(Date.now()), 5000);
     return () => {
-      socket.off("bus-location", handleBusLocation);
+      socket.off("bus-location", onLocation);
+      clearInterval(timer);
     };
   }, []);
 
-  // ==========================================
-  // SCREEN 1: Welcome / Start Tracking Screen
-  // ==========================================
+  const age = seenAt ? Math.max(0, Math.round((now - seenAt) / 1000)) : null;
+  const status = age === null ? "waiting" : age > 30 ? "stale" : "live";
+  const statusText = { waiting: "Waiting for bus", stale: "Signal lost", live: "Live" }[status];
+  const updated =
+    age === null ? "No location yet" : age < 10 ? "Updated just now" :
+    age < 60 ? `Updated ${age} sec ago` : `Updated ${Math.floor(age / 60)} min ago`;
+  const eta = bus?.eta != null ? `${bus.eta} min` : "--";
+  const pill = <span className={`pill ${status}`}>{statusText}</span>;
+
   if (screen === "welcome") {
     return (
-      <div className="app-shell">
-        <div className="welcome-screen">
-          <div className="welcome-content">
-            <span className="welcome-pill">● LIVE COLLEGE TRANSPORT</span>
-            <h1>College Bus Tracker</h1>
-            <p>Track your college bus in real time</p>
-          </div>
-
-          {/* Bus Illustration Area */}
-          <div className="welcome-illustration">
-            <div className="sky-cloud cloud-1"></div>
-            <div className="sky-cloud cloud-2"></div>
-            <div className="campus-building">🏫</div>
-            <div className="hero-bus-icon">🚌</div>
-          </div>
-
-          {/* Bottom Start Tracking Button */}
-          <div className="welcome-footer">
-            <button
-              className="start-tracking-btn"
-              onClick={() => setScreen("map")}
-            >
-              Start Tracking
-            </button>
-          </div>
+      <div className="app-shell welcome">
+        <div>
+          <h1>College Bus Tracker</h1>
+          <p>Ghar se tabhi niklo jab bus paas ho.</p>
         </div>
+        <div className="road" aria-hidden="true">
+          <span className="road-bus">🚌</span>
+        </div>
+        <button className="btn primary" onClick={() => setScreen("map")}>
+          Track my bus
+        </button>
       </div>
     );
   }
 
-  // ==========================================
-  // SCREEN 3: Student Journey Status & Alerts
-  // ==========================================
   if (screen === "journey") {
     return (
-      <div className="app-shell">
-        <div className="journey-screen">
-          <header className="journey-header">
-            <button className="back-btn" onClick={() => setScreen("map")}>
-              ‹
-            </button>
-            <h3>Student Journey Status</h3>
-            <div style={{ width: 34 }} />
-          </header>
-
-          {/* Journey Timeline Card */}
-          <div className="ui-card timeline-card">
-            <div className="timeline-item done">
-              <div className="timeline-dot">✓</div>
-              <div className="timeline-text">
-                <strong>Bus Started</strong>
-                <span>Depot • On Schedule</span>
-              </div>
-            </div>
-
-            <div className="timeline-item done">
-              <div className="timeline-dot">✓</div>
-              <div className="timeline-text">
-                <strong>Student Picked Up</strong>
-                <span>Stop: Vijay Nagar Square</span>
-              </div>
-            </div>
-
-            <div className="timeline-item active">
-              <div className="timeline-dot ring"></div>
-              <div className="timeline-text">
-                <strong>Bus is on the way to campus</strong>
-                <span>
-                  {busLocation ? "Live GPS Active" : "Waiting for GPS"}
-                </span>
-              </div>
-            </div>
-
-            <div className="timeline-item pending">
-              <div className="timeline-dot small"></div>
-              <div className="timeline-text">
-                <strong>Campus Gate</strong>
-                <span>ETA: 8 min</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Notifications Card */}
-          <div className="ui-card notifications-card">
-            <h4>Notifications</h4>
-
-            <div className="notif-row">
-              <div className="notif-check">✓</div>
-              <div>
-                <strong>Student boarded</strong>
-                <span>2 mins ago</span>
-              </div>
-            </div>
-
-            <div className="notif-row">
-              <div className="notif-check">✓</div>
-              <div>
-                <strong>Bus is arriving in 5 min</strong>
-                <span>5 mins ago</span>
-              </div>
-            </div>
-
-            <div className="notif-row">
-              <div className="notif-check">✓</div>
-              <div>
-                <strong>
-                  GPS connected ({busLocation ? "Active" : "Waiting"})
-                </strong>
-                <span>Last update: {lastUpdated}</span>
-              </div>
-            </div>
-
-            <a href="tel:112" className="emergency-btn">
-              📞 Emergency Contact
-            </a>
-          </div>
-        </div>
+      <div className="app-shell journey">
+        <header>
+          <button className="icon-btn" onClick={() => setScreen("map")} aria-label="Back to map">‹</button>
+          <h2>{BUS.route} journey</h2>
+        </header>
+        <div className="status-line">{pill}<span>{updated}</span></div>
+        <ol className="route">
+          {STOPS.map((stop) => (
+            <li key={stop}>{stop}</li>
+          ))}
+        </ol>
+        <a href="tel:112" className="btn danger">Emergency call (112)</a>
       </div>
     );
   }
 
-  // ==========================================
-  // SCREEN 2: Live Map Tracking Screen
-  // ==========================================
   return (
     <div className="app-shell">
-      <div className="map-screen">
-        {/* Map container (untouched) */}
-        <div className="fullscreen-map">
-          <GpsPractise position={position || [22.7196, 75.8577]} />
-        </div>
-
-        {/* Floating Top Bar */}
-        <div className="floating-topbar">
-          <button
-            className="home-back-btn"
-            onClick={() => setScreen("welcome")}
-            title="Back to Home"
-          >
-            ‹
-          </button>
-
-          <div className="search-box">
-            <span className="search-icon">🔍</span>
-            <input
-              type="text"
-              placeholder="Enter Bus / Route ID"
-              value={searchId}
-              onChange={(e) => setSearchId(e.target.value)}
-            />
-          </div>
-
-          <button
-            className="bell-btn"
-            onClick={() => setScreen("journey")}
-            title="Journey Status & Notifications"
-          >
-            🔔
-            <span className="bell-badge"></span>
-          </button>
-        </div>
-
-        {/* Floating Bottom Sheet Card */}
-        <div className="bottom-sheet">
-          <div className="driver-row">
-            <div className="driver-avatar">🚌</div>
-            <div className="driver-meta">
-              <p>
-                Bus Number : <strong>Route 12B (ID: 101)</strong>
-              </p>
-              <p>
-                Driver Name : <strong>Rahul Kumar</strong>
-              </p>
-            </div>
-            <span className={`live-pill ${busLocation ? "online" : "waiting"}`}>
-              {busLocation ? "● Active" : "● Waiting"}
-            </span>
-          </div>
-
-          <div className="trip-stats">
-            <div>
-              <span>⏱ ETA</span>
-              <strong>8 min</strong>
-            </div>
-            <div>
-              <span>📍 Distance</span>
-              <strong>1.2 km</strong>
-            </div>
-            <div>
-              <span>📡 Accuracy</span>
-              <strong>
-                {busLocation ? `${busLocation.accuracy.toFixed(1)} m` : "--"}
-              </strong>
-            </div>
-          </div>
-
-          <div className="gps-strip">
-            <span>
-              LAT:{" "}
-              <b>{busLocation ? busLocation.latitude.toFixed(5) : "--"}</b>
-            </span>
-            <span>
-              LNG:{" "}
-              <b>{busLocation ? busLocation.longitude.toFixed(5) : "--"}</b>
-            </span>
-          </div>
-
-          <div className="action-row">
-            <a href="tel:+919876543210" className="call-driver-btn">
-              📞 Call Driver
-            </a>
-            <button
-              className="journey-toggle-btn"
-              onClick={() => setScreen("journey")}
-            >
-              Journey Status
-            </button>
-          </div>
-        </div>
+      <div className="fullscreen-map">
+        <GpsPractise position={bus ? [bus.latitude, bus.longitude] : [22.7196, 75.8577]} />
       </div>
+
+      <div className="topbar">
+        <button className="icon-btn" onClick={() => setScreen("welcome")} aria-label="Back to home">‹</button>
+        <input
+          aria-label="Bus or route ID"
+          placeholder="Search bus or route ID"
+          value={searchId}
+          onChange={(e) => setSearchId(e.target.value)}
+        />
+      </div>
+
+      <section className="sheet">
+        <div className="status-line">{pill}<span>{updated}</span></div>
+        <div className="eta-row">
+          <div>
+            <strong className="eta">{eta}</strong>
+            <span>to your stop</span>
+          </div>
+          <div className="plate">
+            <b>{BUS.route}</b>
+            <span>Bus {BUS.id}</span>
+          </div>
+        </div>
+        <p className="driver">
+          Driver {BUS.driver}
+          {bus?.accuracy != null && <span>GPS within {Math.round(bus.accuracy)} m</span>}
+        </p>
+        <div className="actions">
+          <a href={`tel:${BUS.phone}`} className="btn ghost">Call driver</a>
+          <button className="btn primary" onClick={() => setScreen("journey")}>View journey</button>
+        </div>
+      </section>
     </div>
   );
 }

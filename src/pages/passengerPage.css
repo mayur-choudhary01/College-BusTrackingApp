@@ -1,133 +1,81 @@
-/* ==========================================
-   SCREEN 1: WELCOME SCREEN STYLES
-   ========================================== */
-.welcome-screen {
-  position: relative;
-  width: 100%;
-  max-width: 480px;
-  height: 100vh;
-  background: linear-gradient(180deg, #5da2e8 0%, #9ac9f3 48%, #d7ecfa 72%, #c9dec1 72%, #b5cfa9 100%);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 64px 24px 36px;
-  overflow: hidden;
-  text-align: center;
-}
+@import url("https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap");
 
-.welcome-content {
-  position: relative;
-  z-index: 2;
+.app-shell {
+  --ink: #17233c; --muted: #5d6880; --bus: #ffc21a; --paper: #f4f6fa;
+  position: relative; max-width: 430px; height: 100dvh; margin: 0 auto;
+  overflow: hidden; background: var(--paper); color: var(--ink);
+  font-family: "Mukta", system-ui, sans-serif;
 }
+.app-shell *, .app-shell *::before { box-sizing: border-box; }
+.app-shell h1, .app-shell h2, .app-shell p { margin: 0; color: inherit; }
 
-.welcome-pill {
-  display: inline-block;
-  background: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  margin-bottom: 14px;
-  backdrop-filter: blur(4px);
+.btn {
+  display: flex; align-items: center; justify-content: center; min-height: 52px;
+  border: 2px solid var(--ink); border-radius: 14px; padding: 0 16px;
+  font: 600 17px "Mukta", system-ui, sans-serif; text-decoration: none; cursor: pointer;
 }
+.primary { background: var(--ink); color: #fff; }
+.ghost { background: #fff; color: var(--ink); }
+.danger { background: #fff; color: #b3261e; border-color: #b3261e; }
+.icon-btn {
+  width: 48px; height: 48px; flex: none; border: 0; border-radius: 14px;
+  background: #fff; color: var(--ink); font-size: 28px; cursor: pointer;
+  box-shadow: 0 3px 12px #17233c26;
+}
+.app-shell :focus-visible { outline: 3px solid #2f6bff; outline-offset: 2px; }
 
-.welcome-content h1 {
-  font-size: 30px;
-  font-weight: 800;
-  color: #ffffff;
-  margin-bottom: 10px;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+.welcome {
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 56px 24px 28px; background: var(--bus);
 }
+.welcome h1 { font-size: 48px; line-height: 1.05; font-weight: 800; }
+.welcome p { margin-top: 12px; font-size: 19px; }
+.road {
+  position: relative; height: 90px; margin: 0 -24px; background: var(--ink);
+}
+.road::before {
+  content: ""; position: absolute; inset: 43px 0 auto; border-top: 4px dashed #fff;
+}
+.road-bus { position: absolute; left: 35%; top: -38px; font-size: 76px; transform: scaleX(-1); }
 
-.welcome-content p {
-  font-size: 15px;
-  color: rgba(255, 255, 255, 0.95);
-  font-weight: 500;
+/* Map ke upar wale layers (Leaflet ke z-index se upar) */
+.fullscreen-map { position: absolute; inset: 0; }
+.topbar { position: absolute; z-index: 1000; top: 14px; left: 14px; right: 14px; display: flex; gap: 10px; }
+.topbar input {
+  flex: 1; min-width: 0; border: 0; border-radius: 14px; padding: 0 16px;
+  background: #fff; color: var(--ink); font: 16px "Mukta", sans-serif;
+  box-shadow: 0 3px 12px #17233c26;
 }
+.sheet {
+  position: absolute; z-index: 1000; left: 0; right: 0; bottom: 0;
+  padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
+  background: #fff; border-top: 6px solid var(--bus); border-radius: 24px 24px 0 0;
+  box-shadow: 0 -6px 24px #17233c26;
+}
+.status-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); }
+.pill { padding: 2px 12px; border-radius: 99px; font-weight: 600; }
+.pill.live { background: #dcf5e8; color: #0f6b45; }
+.pill.stale { background: #fde5e3; color: #b3261e; }
+.pill.waiting { background: #fff1c7; color: #7a5600; }
+.eta-row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
+.eta { display: block; font-size: 52px; line-height: 1; font-weight: 800; }
+.plate {
+  display: flex; flex-direction: column; text-align: center; padding: 6px 16px;
+  background: var(--bus); border: 2px solid var(--ink); border-radius: 10px;
+}
+.driver { display: flex; justify-content: space-between; color: var(--muted); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 
-.welcome-illustration {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 24px;
+.journey { display: flex; flex-direction: column; gap: 20px; padding: 20px; overflow-y: auto; }
+.journey header { display: flex; align-items: center; gap: 14px; }
+.journey h2 { font-size: 24px; }
+.route { list-style: none; margin: 0; padding: 0; }
+.route li { position: relative; padding: 0 0 48px 40px; font-size: 19px; font-weight: 600; }
+.route li::before {
+  content: ""; position: absolute; left: 0; top: 4px; width: 22px; height: 22px;
+  background: #fff; border: 5px solid var(--ink); border-radius: 50%; z-index: 1;
 }
-
-.hero-bus-icon {
-  font-size: 120px;
-  line-height: 1;
-  z-index: 2;
-  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.2));
-  transform: translateX(-18px);
+.route li:not(:last-child)::after {
+  content: ""; position: absolute; left: 8px; top: 24px; bottom: -6px; width: 6px; background: var(--bus);
 }
-
-.campus-building {
-  font-size: 86px;
-  line-height: 1;
-  margin-left: -20px;
-  margin-bottom: 12px;
-  opacity: 0.95;
-}
-
-.sky-cloud {
-  position: absolute;
-  background: rgba(255, 255, 255, 0.6);
-  border-radius: 999px;
-}
-
-.cloud-1 {
-  width: 110px;
-  height: 36px;
-  top: 24px;
-  left: -10px;
-}
-
-.cloud-2 {
-  width: 90px;
-  height: 30px;
-  top: 56px;
-  right: 10px;
-}
-
-.welcome-footer {
-  position: relative;
-  z-index: 2;
-}
-
-.start-tracking-btn {
-  width: 100%;
-  background: #4e7cf6;
-  color: #ffffff;
-  border: none;
-  border-radius: 14px;
-  padding: 15px;
-  font-size: 17px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 10px 22px rgba(78, 124, 246, 0.45);
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.start-tracking-btn:active {
-  transform: scale(0.98);
-  background: #3b66df;
-}
-
-/* Map Screen ke top-bar mein chhota back button */
-.home-back-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  border: none;
-  background: #ffffff;
-  font-size: 22px;
-  color: #111827;
-  cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+.journey .danger { margin-top: auto; }
