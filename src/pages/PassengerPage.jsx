@@ -1,7 +1,27 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import GpsPractise from "../component/GpsPractise";
 import socket from "../socket";
 import "./passengerPage.css";
+
+function getDistanceInMeters(point1, point2) {
+  const R = 6371000;
+
+  const toRad = (value) => (value * Math.PI) / 180;
+
+  const lat1 = toRad(point1.latitude);
+  const lat2 = toRad(point2.latitude);
+
+  const deltaLat = toRad(point2.latitude - point1.latitude);
+  const deltaLng = toRad(point2.longitude - point1.longitude);
+
+  const a =
+    Math.sin(deltaLat / 2) ** 2 +
+    Math.cos(lat1) *
+      Math.cos(lat2) *
+      Math.sin(deltaLng / 2) ** 2;
+
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 function PassengerPage() {
   const [busLocation, setBusLocation] = useState(null);
@@ -14,7 +34,8 @@ function PassengerPage() {
   const [recenterSignal, setRecenterSignal] = useState(0);
 const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
 const [gpsPoints, setGpsPoints] = useState([]);
-
+const lastAcceptedGpsRef = useRef(null);
+const pendingGpsRef = useRef(null);
   useEffect(() => {
     const handleConnect = () => {
       console.log("Passenger connected:", socket.id);
@@ -30,37 +51,88 @@ const handleBusLocation = (data) => {
     return;
   }
 
+  // 1. Raw GPS location: live tracking ke liye
   setPosition([data.latitude, data.longitude]);
   setBusLocation(data);
   setLastUpdatedAt(Date.now());
 
-  // OSRM ke liye GPS data save karna
+  // 2. GPS accuracy check
+  const accuracy = data.accuracy;
+
+  if (!Number.isFinite(accuracy) || accuracy > 25) {
+    console.log("GPS rejected: Poor accuracy", accuracy);
+    return;
+  }
+
   const gpsPoint = {
     latitude: data.latitude,
     longitude: data.longitude,
-    accuracy: Number.isFinite(data.accuracy)
-      ? data.accuracy
-      : null,
+    accuracy,
     timestamp: Number.isFinite(data.timestamp)
       ? data.timestamp
       : Date.now(),
   };
 
-  setGpsPoints((previousPoints) => {
-    const lastPoint = previousPoints[previousPoints.length - 1];
+  const lastAccepted = lastAcceptedGpsRef.current;
 
-    // Exact duplicate point avoid karo
-    if (
-      lastPoint &&
-      lastPoint.latitude === gpsPoint.latitude &&
-      lastPoint.longitude === gpsPoint.longitude
-    ) {
-      return previousPoints;
-    }
+  // 3. First GPS point
+  if (!lastAccepted) {
+    lastAcceptedGpsRef.current = gpsPoint;
 
-    // Filhaal latest 100 GPS points maintain karenge
-    return [...previousPoints.slice(-99), gpsPoint];
-  });
+    setGpsPoints((previous) => [...previous, gpsPoint]);
+
+    console.log("GPS starting point accepted");
+    return;
+  }
+
+  // 4. Last accepted point se distance calculate karo
+  const distance = getDistanceInMeters(
+    lastAccepted,
+    gpsPoint
+  );
+
+  console.log("Distance from last accepted point:", distance);
+
+  // 5. Small movement ko GPS drift samjho
+  if (distance < 10) {
+    pendingGpsRef.current = null;
+
+    console.log("GPS drift ignored");
+    return;
+  }
+
+  // 6. Movement confirmation ke liye candidate save karo
+  const pending = pendingGpsRef.current;
+
+  if (!pending) {
+    pendingGpsRef.current = gpsPoint;
+
+    console.log("Possible movement detected. Waiting for confirmation");
+    return;
+  }
+
+  // 7. Next point se movement verify karo
+  const confirmationDistance = getDistanceInMeters(
+    pending,
+    gpsPoint
+  );
+
+  if (confirmationDistance <= 25) {
+    lastAcceptedGpsRef.current = gpsPoint;
+    pendingGpsRef.current = null;
+
+    setGpsPoints((previous) => [
+      ...previous,
+      pending,
+      gpsPoint,
+    ]);
+
+    console.log("Actual movement confirmed. GPS points accepted");
+  } else {
+    pendingGpsRef.current = gpsPoint;
+
+    console.log("Movement not confirmed. New candidate saved");
+  }
 };
     socket.on("connect", handleConnect);
     socket.on("bus-location", handleBusLocation);
