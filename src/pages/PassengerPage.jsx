@@ -1,22 +1,24 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import GpsPractise from "../component/GpsPractise";
 import socket from "../socket";
 import "./passengerPage.css";
 
 // Sample data: baad mein backend se laana
-const BUS = { route: "Route 12B", id: "101", driver: "Rahul Kumar", phone: "+919876543210" };
+const BUS = { route: "Route 12B", driver: "Rahul Kumar", phone: "+919876543210" };
 const STOPS = ["Depot", "Vijay Nagar Square", "Campus Gate"];
 
 function PassengerPage() {
   const [bus, setBus] = useState(null);
+  const [position, setPosition] = useState([22.7196, 75.8577]);
   const [screen, setScreen] = useState("welcome"); // welcome | map | journey
-  const [searchId, setSearchId] = useState("");
   const [seenAt, setSeenAt] = useState(null);
   const [now, setNow] = useState(Date.now());
+  const [note, setNote] = useState("");
 
   useEffect(() => {
     const onLocation = (data) => {
       setBus(data);
+      setPosition([data.latitude, data.longitude]);
       setSeenAt(Date.now());
     };
     socket.on("bus-location", onLocation);
@@ -27,86 +29,93 @@ function PassengerPage() {
     };
   }, []);
 
-  const age = seenAt ? Math.max(0, Math.round((now - seenAt) / 1000)) : null;
-  const status = age === null ? "waiting" : age > 30 ? "stale" : "live";
-  const statusText = { waiting: "Waiting for bus", stale: "Signal lost", live: "Live" }[status];
-  const updated =
-    age === null ? "No location yet" : age < 10 ? "Updated just now" :
-    age < 60 ? `Updated ${age} sec ago` : `Updated ${Math.floor(age / 60)} min ago`;
-  const eta = bus?.eta != null ? `${bus.eta} min` : "--";
-  const pill = <span className={`pill ${status}`}>{statusText}</span>;
+  // Map sirf location badalne par re-render hoga (baar baar zoom reset nahi)
+  const map = useMemo(() => <GpsPractise position={position} />, [position]);
+
+  const live = seenAt && now - seenAt < 30000;
+  const status = !seenAt ? "Waiting" : live ? "Live" : "Signal lost";
+  const soon = () => setNote("Ye feature jald aa raha hai");
+
+  const share = async () => {
+    if (!bus) return setNote("Bus ki location abhi nahi mili");
+    const url = `https://maps.google.com/?q=${bus.latitude},${bus.longitude}`;
+    try {
+      if (navigator.share) await navigator.share({ title: "RouteMitra", url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setNote("Location link copy ho gaya");
+      }
+    } catch {
+      /* share cancel kiya */
+    }
+  };
 
   if (screen === "welcome") {
     return (
-      <div className="app-shell welcome">
+      <div className="rm welcome">
         <div>
-          <h1>College Bus Tracker</h1>
-          <p>Ghar se tabhi niklo jab bus paas ho.</p>
+          <svg width="160" height="130" viewBox="0 0 150 120" aria-hidden="true">
+            <path d="M25 90C25 20 75 20 75 60S125 100 125 30" fill="none" stroke="#d9a62e" strokeWidth="7" strokeLinecap="round" strokeDasharray="2 14" />
+            <circle cx="25" cy="90" r="16" fill="#d9a62e" />
+            <circle cx="125" cy="30" r="16" fill="#fbf4e3" />
+          </svg>
+          <h1>Route<span>Mitra</span></h1>
+          <p>Raaste ka saathi</p>
         </div>
-        <div className="road" aria-hidden="true">
-          <span className="road-bus">🚌</span>
-        </div>
-        <button className="btn primary" onClick={() => setScreen("map")}>
-          Track my bus
-        </button>
+        <button className="btn gold" onClick={() => setScreen("map")}>Chalo, shuru karein</button>
       </div>
     );
   }
 
   if (screen === "journey") {
     return (
-      <div className="app-shell journey">
+      <div className="rm journey">
         <header>
-          <button className="icon-btn" onClick={() => setScreen("map")} aria-label="Back to map">‹</button>
-          <h2>{BUS.route} journey</h2>
+          <button className="round" onClick={() => setScreen("map")} aria-label="Map par wapas">‹</button>
+          <h2>{BUS.route} ke stops</h2>
         </header>
-        <div className="status-line">{pill}<span>{updated}</span></div>
-        <ol className="route">
-          {STOPS.map((stop) => (
-            <li key={stop}>{stop}</li>
-          ))}
-        </ol>
-        <a href="tel:112" className="btn danger">Emergency call (112)</a>
+        <ol>{STOPS.map((s) => <li key={s}>{s}</li>)}</ol>
+        <a className="btn sos" href="tel:112">Emergency call (112)</a>
       </div>
     );
   }
 
   return (
-    <div className="app-shell">
-      <div className="fullscreen-map">
-        <GpsPractise position={bus ? [bus.latitude, bus.longitude] : [22.7196, 75.8577]} />
-      </div>
+    <div className="rm">
+      <div className="fullscreen-map">{map}</div>
 
       <div className="topbar">
-        <button className="icon-btn" onClick={() => setScreen("welcome")} aria-label="Back to home">‹</button>
-        <input
-          aria-label="Bus or route ID"
-          placeholder="Search bus or route ID"
-          value={searchId}
-          onChange={(e) => setSearchId(e.target.value)}
-        />
+        <button className="round" onClick={() => setScreen("welcome")} aria-label="Home">‹</button>
+        <div className="route-chip">
+          <b>{BUS.route}</b>
+          <span className={live ? "on" : ""}>● {status}</span>
+        </div>
+      </div>
+
+      <div className="side">
+        <button className="round" onClick={() => setPosition((p) => [...p])} aria-label="Bus par wapas">◎</button>
+        <button className="round" onClick={share} aria-label="Location share karein">↗</button>
+        <a className="round red" href="tel:112" aria-label="SOS 112">SOS</a>
       </div>
 
       <section className="sheet">
-        <div className="status-line">{pill}<span>{updated}</span></div>
-        <div className="eta-row">
+        <div className="eta">
           <div>
-            <strong className="eta">{eta}</strong>
-            <span>to your stop</span>
+            <strong>{live && bus.eta != null ? `${bus.eta} min` : "--"}</strong>
+            <span>aapke stop tak</span>
           </div>
-          <div className="plate">
-            <b>{BUS.route}</b>
-            <span>Bus {BUS.id}</span>
+          <div className="right">
+            {live && bus.stopsAway != null && <b>{bus.stopsAway} stop door</b>}
+            <span>Driver {BUS.driver}</span>
           </div>
         </div>
-        <p className="driver">
-          Driver {BUS.driver}
-          {bus?.accuracy != null && <span>GPS within {Math.round(bus.accuracy)} m</span>}
-        </p>
+        <button className="remind" onClick={soon}>🔔 5 min pehle batao</button>
         <div className="actions">
-          <a href={`tel:${BUS.phone}`} className="btn ghost">Call driver</a>
-          <button className="btn primary" onClick={() => setScreen("journey")}>View journey</button>
+          <a className="btn" href={`tel:${BUS.phone}`}>Call</a>
+          <button className="btn" onClick={() => setScreen("journey")}>Sabhi stops</button>
+          <button className="btn" onClick={soon}>Aaj nahi aaunga</button>
         </div>
+        <p className="note" aria-live="polite">{note}</p>
       </section>
     </div>
   );

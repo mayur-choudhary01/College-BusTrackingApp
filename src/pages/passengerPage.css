@@ -1,85 +1,69 @@
-@import url("https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap");
-
-.app-shell {
-  --ink: #17233c; --muted: #5d6880; --bus: #ffc21a; --paper: #f4f6fa;
-  position: relative; max-width: 430px; height: 100dvh; margin: 0 auto;
-  overflow: hidden; background: var(--paper); color: var(--ink);
-  font-family: "Mukta", system-ui, sans-serif;
+.rm {
+  --green: #103d30; --gold: #d9a62e; --cream: #fbf4e3;
+  position: relative; max-width: 430px; height: 100vh; height: 100dvh; margin: 0 auto;
+  overflow: hidden; background: var(--cream); color: var(--green);
+  font-family: system-ui, sans-serif; text-align: left;
 }
-.app-shell *, .app-shell *::before { box-sizing: border-box; }
-.app-shell h1, .app-shell h2, .app-shell p { margin: 0; color: inherit; }
+.rm * { box-sizing: border-box; }
+.rm h1, .rm h2, .rm p { margin: 0; color: inherit; }
 
 .btn {
-  display: flex; align-items: center; justify-content: center; min-height: 52px;
-  border: 2px solid var(--ink); border-radius: 14px; padding: 0 16px;
-  font: 600 17px "Mukta", system-ui, sans-serif; text-decoration: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 48px; padding: 6px; border: 0; border-radius: 14px;
+  background: var(--green); color: var(--cream);
+  font: 600 14px system-ui, sans-serif; text-decoration: none; cursor: pointer;
 }
-.primary { background: var(--ink); color: #fff; }
-.ghost { background: #fff; color: var(--ink); }
-.danger { background: #fff; color: #b3261e; border-color: #b3261e; }
-.icon-btn {
-  width: 48px; height: 48px; flex: none; border: 0; border-radius: 14px;
-  background: #fff; color: var(--ink); font-size: 28px; cursor: pointer;
-  box-shadow: 0 3px 12px #17233c26;
+.round {
+  display: flex; align-items: center; justify-content: center; flex: none;
+  width: 46px; height: 46px; border: 0; border-radius: 14px; background: var(--cream);
+  color: var(--green); font-size: 22px; text-decoration: none; cursor: pointer;
+  box-shadow: 0 3px 12px #0003;
 }
-.app-shell :focus-visible { outline: 3px solid #2f6bff; outline-offset: 2px; }
+.round.red { color: #b3261e; font-size: 13px; font-weight: 700; }
 
 .welcome {
   display: flex; flex-direction: column; justify-content: space-between;
-  padding: 56px 24px 28px; background: var(--bus);
+  padding: 90px 24px 28px; text-align: center; background: var(--green); color: var(--cream);
 }
-.welcome h1 { font-size: 48px; line-height: 1.05; font-weight: 800; }
-.welcome p { margin-top: 12px; font-size: 19px; }
-.road {
-  position: relative; height: 90px; margin: 0 -24px; background: var(--ink);
-}
-.road::before {
-  content: ""; position: absolute; inset: 43px 0 auto; border-top: 4px dashed #fff;
-}
-.road-bus { position: absolute; left: 35%; top: -38px; font-size: 76px; transform: scaleX(-1); }
+.welcome h1 { font-size: 42px; }
+.welcome h1 span { color: var(--gold); }
+.gold { background: var(--gold); color: var(--green); font-size: 17px; }
 
-/* Map ke upar wale layers (Leaflet ke z-index se upar) */
+/* Map component ko bina badle full screen banana */
 .fullscreen-map { position: absolute; inset: 0; }
+.fullscreen-map h3 { display: none; }
+.fullscreen-map > div { height: 100%; }
+.fullscreen-map .leaflet-container {
+  height: 100% !important; width: 100% !important; border: 0 !important; border-radius: 0 !important;
+}
+.fullscreen-map .leaflet-top { top: 70px; }
+.fullscreen-map .leaflet-bottom { bottom: 240px; }
+
 .topbar { position: absolute; z-index: 1000; top: 14px; left: 14px; right: 14px; display: flex; gap: 10px; }
-.topbar input {
-  flex: 1; min-width: 0; border: 0; border-radius: 14px; padding: 0 16px;
-  background: #fff; color: var(--ink); font: 16px "Mukta", sans-serif;
-  box-shadow: 0 3px 12px #17233c26;
+.route-chip {
+  flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+  background: var(--cream); border-radius: 14px; box-shadow: 0 3px 12px #0003;
 }
+.route-chip .on { color: #157a46; }
+.side { position: absolute; z-index: 1000; right: 14px; top: 80px; display: grid; gap: 10px; }
+
 .sheet {
-  position: absolute; z-index: 1000; left: 0; right: 0; bottom: 0;
-  padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
-  background: #fff; border-top: 6px solid var(--bus); border-radius: 24px 24px 0 0;
-  box-shadow: 0 -6px 24px #17233c26;
+  position: absolute; z-index: 1000; left: 0; right: 0; bottom: 0; padding: 18px 18px 8px;
+  background: var(--cream); border-radius: 24px 24px 0 0; box-shadow: 0 -6px 24px #0002;
 }
-.status-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); }
-.pill { padding: 2px 12px; border-radius: 99px; font-weight: 600; }
-.pill.live { background: #dcf5e8; color: #0f6b45; }
-.pill.stale { background: #fde5e3; color: #b3261e; }
-.pill.waiting { background: #fff1c7; color: #7a5600; }
-.eta-row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
-.eta { display: block; font-size: 52px; line-height: 1; font-weight: 800; }
-.plate {
-  display: flex; flex-direction: column; text-align: center; padding: 6px 16px;
-  background: var(--bus); border: 2px solid var(--ink); border-radius: 10px;
+.eta { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.eta strong { display: block; font-size: 42px; line-height: 1; }
+.right { display: flex; flex-direction: column; text-align: right; }
+.remind {
+  width: 100%; margin: 14px 0 10px; padding: 12px; background: transparent;
+  border: 1.5px solid var(--gold); border-radius: 14px; color: var(--green); cursor: pointer;
 }
-.driver { display: flex; justify-content: space-between; color: var(--muted); }
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rm .note { min-height: 20px; margin-top: 6px; font-size: 13px; text-align: center; }
 
-.journey { display: flex; flex-direction: column; gap: 20px; padding: 20px; overflow-y: auto; }
+.journey { display: flex; flex-direction: column; gap: 24px; padding: 20px; overflow-y: auto; }
 .journey header { display: flex; align-items: center; gap: 14px; }
-.journey h2 { font-size: 24px; }
-.route { list-style: none; margin: 0; padding: 0; }
-.route li { position: relative; padding: 0 0 48px 40px; font-size: 19px; font-weight: 600; }
-.route li::before {
-  content: ""; position: absolute; left: 0; top: 4px; width: 22px; height: 22px;
-  background: #fff; border: 5px solid var(--ink); border-radius: 50%; z-index: 1;
-}
-.route li:not(:last-child)::after {
-  content: ""; position: absolute; left: 8px; top: 24px; bottom: -6px; width: 6px; background: var(--bus);
-}
-.journey .danger { margin-top: auto; }
-
-/* Map ko poori height do */
-.fullscreen-map > *,
-.fullscreen-map .leaflet-container { width: 100% !important; height: 100% !important; }
+.journey h2 { font-size: 22px; }
+.journey ol { margin: 0 0 0 10px; padding: 0 0 0 22px; list-style: none; border-left: 5px dotted var(--gold); }
+.journey li { padding: 16px; margin: 12px 0; background: #fff; border-radius: 16px; font-weight: 600; }
+.journey .sos { margin-top: auto; background: transparent; color: #b3261e; border: 2px solid #b3261e; }
