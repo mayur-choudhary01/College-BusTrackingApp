@@ -1,353 +1,133 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-
-.app-shell {
-  width: 100%;
-  height: 100vh;
-  background: #f4f5fb;
-  display: flex;
-  justify-content: center;
-  overflow: hidden;
-}
-
-/* Mobile-first App Container */
-.map-screen {
+/* ==========================================
+   SCREEN 1: WELCOME SCREEN STYLES
+   ========================================== */
+.welcome-screen {
   position: relative;
   width: 100%;
   max-width: 480px;
   height: 100vh;
+  background: linear-gradient(180deg, #5da2e8 0%, #9ac9f3 48%, #d7ecfa 72%, #c9dec1 72%, #b5cfa9 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 64px 24px 36px;
   overflow: hidden;
-  background: #e5e7eb;
+  text-align: center;
 }
 
-.fullscreen-map {
-  width: 100%;
-  height: 100%;
-}
-
-/* Floating Top Search Bar */
-.floating-topbar {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  right: 16px;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.search-box {
-  flex: 1;
-  background: #ffffff;
-  border-radius: 14px;
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-}
-
-.search-box input {
-  border: none;
-  outline: none;
-  width: 100%;
-  font-size: 14px;
-  color: #111827;
-}
-
-.bell-btn {
+.welcome-content {
   position: relative;
+  z-index: 2;
+}
+
+.welcome-pill {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  backdrop-filter: blur(4px);
+}
+
+.welcome-content h1 {
+  font-size: 30px;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 10px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.welcome-content p {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 500;
+}
+
+.welcome-illustration {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 24px;
+}
+
+.hero-bus-icon {
+  font-size: 120px;
+  line-height: 1;
+  z-index: 2;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.2));
+  transform: translateX(-18px);
+}
+
+.campus-building {
+  font-size: 86px;
+  line-height: 1;
+  margin-left: -20px;
+  margin-bottom: 12px;
+  opacity: 0.95;
+}
+
+.sky-cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+}
+
+.cloud-1 {
+  width: 110px;
+  height: 36px;
+  top: 24px;
+  left: -10px;
+}
+
+.cloud-2 {
+  width: 90px;
+  height: 30px;
+  top: 56px;
+  right: 10px;
+}
+
+.welcome-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.start-tracking-btn {
+  width: 100%;
+  background: #4e7cf6;
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 15px;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(78, 124, 246, 0.45);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.start-tracking-btn:active {
+  transform: scale(0.98);
+  background: #3b66df;
+}
+
+/* Map Screen ke top-bar mein chhota back button */
+.home-back-btn {
   width: 44px;
   height: 44px;
   border-radius: 14px;
   border: none;
   background: #ffffff;
-  font-size: 18px;
+  font-size: 22px;
+  color: #111827;
   cursor: pointer;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-}
-
-.bell-badge {
-  position: absolute;
-  top: 10px;
-  right: 11px;
-  width: 8px;
-  height: 8px;
-  background: #ef4444;
-  border-radius: 50%;
-}
-
-/* Floating Bottom Sheet Card */
-.bottom-sheet {
-  position: absolute;
-  bottom: 16px;
-  left: 14px;
-  right: 14px;
-  z-index: 1000;
-  background: #ffffff;
-  border-radius: 22px;
-  padding: 16px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
-}
-
-.driver-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.driver-avatar {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: #fef3c7;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
-}
-
-.driver-meta {
-  flex: 1;
-  font-size: 13px;
-  color: #4b5563;
-  line-height: 1.5;
-}
-
-.driver-meta strong {
-  color: #111827;
-}
-
-.live-pill {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.live-pill.online {
-  background: #dcfce7;
-  color: #16a34a;
-}
-
-.live-pill.waiting {
-  background: #fef3c7;
-  color: #d97706;
-}
-
-.trip-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 10px 0;
-  border-top: 1px solid #f3f4f6;
-  border-bottom: 1px solid #f3f4f6;
-  margin-bottom: 10px;
-  text-align: center;
-}
-
-.trip-stats span {
-  display: block;
-  font-size: 11px;
-  color: #6b7280;
-}
-
-.trip-stats strong {
-  font-size: 13px;
-  color: #111827;
-}
-
-.gps-strip {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  color: #6b7280;
-  background: #f9fafb;
-  padding: 6px 10px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-}
-
-.action-row {
-  display: flex;
-  gap: 10px;
-}
-
-.call-driver-btn {
-  flex: 1;
-  background: #52b768;
-  color: #ffffff;
-  text-decoration: none;
-  text-align: center;
-  padding: 12px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.journey-toggle-btn {
-  flex: 1;
-  background: #eef2ff;
-  color: #3730a3;
-  border: none;
-  padding: 12px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* Journey Status Screen (3rd screen style) */
-.journey-screen {
-  width: 100%;
-  max-width: 480px;
-  height: 100vh;
-  overflow-y: auto;
-  padding: 16px;
-  background: #f3f4fc;
-}
-
-.journey-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-}
-
-.back-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: none;
-  background: #ffffff;
-  font-size: 20px;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.ui-card {
-  background: #ffffff;
-  border-radius: 18px;
-  padding: 18px;
-  margin-bottom: 16px;
-  box-shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
-}
-
-.timeline-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  position: relative;
-  padding-bottom: 22px;
-}
-
-.timeline-item:last-child {
-  padding-bottom: 0;
-}
-
-.timeline-item:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  left: 13px;
-  top: 28px;
-  bottom: 0;
-  width: 2px;
-  background: #e5e7eb;
-}
-
-.timeline-dot {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: bold;
-  z-index: 1;
-}
-
-.timeline-item.done .timeline-dot {
-  background: #22c55e;
-  color: #ffffff;
-}
-
-.timeline-item.active .timeline-dot {
-  background: #ffffff;
-  border: 3px solid #6366f1;
-}
-
-.timeline-item.pending .timeline-dot {
-  background: #d1d5db;
-  width: 14px;
-  height: 14px;
-  margin: 7px;
-}
-
-.timeline-text strong {
-  display: block;
-  font-size: 14px;
-  color: #111827;
-}
-
-.timeline-text span {
-  font-size: 12px;
-  color: #6b7280;
-}
-
-.notifications-card h4 {
-  margin-bottom: 12px;
-  color: #111827;
-}
-
-.notif-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid #f3f4f6;
-}
-
-.notif-check {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #22c55e;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.notif-row strong {
-  display: block;
-  font-size: 13px;
-  color: #111827;
-}
-
-.notif-row span {
-  font-size: 11px;
-  color: #6b7280;
-}
-
-.emergency-btn {
-  display: block;
-  width: 100%;
-  margin-top: 16px;
-  background: #ef4444;
-  color: #ffffff;
-  text-decoration: none;
-  text-align: center;
-  padding: 13px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 600;
 }

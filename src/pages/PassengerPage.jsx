@@ -6,7 +6,7 @@ import "./passengerPage.css";
 function PassengerPage() {
   const [busLocation, setBusLocation] = useState(null);
   const [position, setPosition] = useState(null);
-  const [showJourney, setShowJourney] = useState(false); // Map vs Journey Status screen toggle
+  const [screen, setScreen] = useState("welcome"); // "welcome" | "map" | "journey"
   const [searchId, setSearchId] = useState("");
   const [lastUpdated, setLastUpdated] = useState("Waiting...");
 
@@ -15,7 +15,13 @@ function PassengerPage() {
       console.log("Passenger received:", data);
       setPosition([data.latitude, data.longitude]);
       setBusLocation(data);
-      setLastUpdated(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+      setLastUpdated(
+        new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        })
+      );
     };
 
     socket.on("connect", () => {
@@ -29,17 +35,54 @@ function PassengerPage() {
     };
   }, []);
 
-  // View 2: Student Journey Status & Notifications (3rd Screen from your design)
-  if (showJourney) {
+  // ==========================================
+  // SCREEN 1: Welcome / Start Tracking Screen
+  // ==========================================
+  if (screen === "welcome") {
+    return (
+      <div className="app-shell">
+        <div className="welcome-screen">
+          <div className="welcome-content">
+            <span className="welcome-pill">● LIVE COLLEGE TRANSPORT</span>
+            <h1>College Bus Tracker</h1>
+            <p>Track your college bus in real time</p>
+          </div>
+
+          {/* Bus Illustration Area */}
+          <div className="welcome-illustration">
+            <div className="sky-cloud cloud-1"></div>
+            <div className="sky-cloud cloud-2"></div>
+            <div className="campus-building">🏫</div>
+            <div className="hero-bus-icon">🚌</div>
+          </div>
+
+          {/* Bottom Start Tracking Button */}
+          <div className="welcome-footer">
+            <button
+              className="start-tracking-btn"
+              onClick={() => setScreen("map")}
+            >
+              Start Tracking
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // SCREEN 3: Student Journey Status & Alerts
+  // ==========================================
+  if (screen === "journey") {
     return (
       <div className="app-shell">
         <div className="journey-screen">
           <header className="journey-header">
-            <button className="back-btn" onClick={() => setShowJourney(false)}>
+            <button className="back-btn" onClick={() => setScreen("map")}>
               ‹
             </button>
             <h3>Student Journey Status</h3>
-            <div style={{ width: 32 }} />
+            <div style={{ width: 34 }} />
           </header>
 
           {/* Journey Timeline Card */}
@@ -64,7 +107,9 @@ function PassengerPage() {
               <div className="timeline-dot ring"></div>
               <div className="timeline-text">
                 <strong>Bus is on the way to campus</strong>
-                <span>{busLocation ? "Live GPS Active" : "Waiting for GPS"}</span>
+                <span>
+                  {busLocation ? "Live GPS Active" : "Waiting for GPS"}
+                </span>
               </div>
             </div>
 
@@ -100,7 +145,9 @@ function PassengerPage() {
             <div className="notif-row">
               <div className="notif-check">✓</div>
               <div>
-                <strong>GPS connected ({busLocation ? "Active" : "Waiting"})</strong>
+                <strong>
+                  GPS connected ({busLocation ? "Active" : "Waiting"})
+                </strong>
                 <span>Last update: {lastUpdated}</span>
               </div>
             </div>
@@ -114,17 +161,27 @@ function PassengerPage() {
     );
   }
 
-  // View 1: Live Map Screen (Center Screen from your design)
+  // ==========================================
+  // SCREEN 2: Live Map Tracking Screen
+  // ==========================================
   return (
     <div className="app-shell">
       <div className="map-screen">
-        {/* Fullscreen Map Wrapper (Map ke andar koi design change nahi kiya hai) */}
+        {/* Map container (untouched) */}
         <div className="fullscreen-map">
           <GpsPractise position={position || [22.7196, 75.8577]} />
         </div>
 
-        {/* Floating Top Search Bar + Notification Bell */}
+        {/* Floating Top Bar */}
         <div className="floating-topbar">
+          <button
+            className="home-back-btn"
+            onClick={() => setScreen("welcome")}
+            title="Back to Home"
+          >
+            ‹
+          </button>
+
           <div className="search-box">
             <span className="search-icon">🔍</span>
             <input
@@ -134,9 +191,10 @@ function PassengerPage() {
               onChange={(e) => setSearchId(e.target.value)}
             />
           </div>
+
           <button
             className="bell-btn"
-            onClick={() => setShowJourney(true)}
+            onClick={() => setScreen("journey")}
             title="Journey Status & Notifications"
           >
             🔔
@@ -178,24 +236,24 @@ function PassengerPage() {
             </div>
           </div>
 
-          {/* Live GPS Coordinates Strip */}
           <div className="gps-strip">
             <span>
-              LAT: <b>{busLocation ? busLocation.latitude.toFixed(5) : "--"}</b>
+              LAT:{" "}
+              <b>{busLocation ? busLocation.latitude.toFixed(5) : "--"}</b>
             </span>
             <span>
-              LNG: <b>{busLocation ? busLocation.longitude.toFixed(5) : "--"}</b>
+              LNG:{" "}
+              <b>{busLocation ? busLocation.longitude.toFixed(5) : "--"}</b>
             </span>
           </div>
 
-          {/* Action Buttons */}
           <div className="action-row">
             <a href="tel:+919876543210" className="call-driver-btn">
               📞 Call Driver
             </a>
             <button
               className="journey-toggle-btn"
-              onClick={() => setShowJourney(true)}
+              onClick={() => setScreen("journey")}
             >
               Journey Status
             </button>
