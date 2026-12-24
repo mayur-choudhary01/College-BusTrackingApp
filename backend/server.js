@@ -45,8 +45,40 @@ io.on("connection", (socket) => {
 
 app.use(express.json());
 app.post("/location", (req, res) => {
-  console.log(req.body);
-  res.send("Location received successfully");
+  const { busId, latitude, longitude, accuracy, timestamp } = req.body;
+
+  // Validate location data
+  if (
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid location data"
+    });
+  }
+
+  const locationData = {
+    busId: busId || 101,
+    latitude,
+    longitude,
+    accuracy: accuracy ?? null,
+    timestamp: timestamp || Date.now()
+  };
+
+  console.log("Native GPS received:", locationData);
+
+  // Send location to all connected passengers
+  io.emit("bus-location", locationData);
+
+  res.status(200).json({
+    success: true,
+    message: "Location received successfully"
+  });
 });
 
 console.log("Running file:", import.meta.url);
