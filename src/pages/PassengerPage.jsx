@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import {useMap} from 'react-leaflet'
 import GpsPractise from "../component/GpsPractise";
 import socket from "../socket";
 import "./passengerPage.css";
