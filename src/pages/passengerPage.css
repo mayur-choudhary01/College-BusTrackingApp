@@ -1,295 +1,295 @@
 
-    * {
-        box-sizing: border-box;
-    }
+* {
+    box-sizing: border-box;
+}
 
-    .passenger-page {
-        min-height: 100vh;
-        background: #f3f6fc;
-        color: #172554;
-        font-family: Arial, sans-serif;
-    }
+.passenger-page {
+    min-height: 100vh;
+    background: #f3f6fc;
+    color: #172554;
+    font-family: Arial, sans-serif;
+}
 
+.passenger-header {
+    background: #ffffff;
+    padding: 16px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 15px rgba(20, 40, 90, 0.06);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    background: #e8efff;
+    padding: 12px;
+    border-radius: 14px;
+    font-size: 25px;
+}
+
+.brand h2 {
+    margin: 0;
+    font-size: 21px;
+    color: #1d4ed8;
+}
+
+.brand span {
+    color: #8490a8;
+    font-size: 12px;
+}
+
+.header-status,
+.bus-live-status,
+.live-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status-dot {
+    height: 9px;
+    width: 9px;
+    border-radius: 50%;
+    background: #16a34a;
+    display: inline-block;
+}
+
+.passenger-container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 35px 22px;
+}
+
+.welcome-section {
+    margin-bottom: 25px;
+}
+
+.welcome-label {
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.welcome-section h1 {
+    font-size: 34px;
+    margin: 8px 0;
+    color: #172554;
+}
+
+.welcome-description {
+    color: #78849c;
+    margin: 0;
+}
+
+.bus-info-card,
+.location-card,
+.map-section {
+    background: white;
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 25px rgba(30, 50, 100, 0.05);
+}
+
+.bus-info-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.bus-info-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.bus-icon {
+    font-size: 30px;
+    background: #eff4ff;
+    padding: 15px;
+    border-radius: 15px;
+}
+
+.route-label {
+    color: #8793aa;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.bus-info-left h2 {
+    margin: 5px 0;
+    font-size: 22px;
+}
+
+.bus-info-left p {
+    color: #8994a9;
+    margin: 0;
+    font-size: 13px;
+}
+
+.bus-live-status {
+    color: #15803d;
+    background: #eaf9ef;
+    padding: 10px 14px;
+    border-radius: 30px;
+}
+
+.section-heading,
+.location-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.section-heading h2,
+.location-heading h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+}
+
+.section-heading p,
+.location-heading p {
+    margin: 0;
+    color: #8994a9;
+    font-size: 13px;
+}
+
+.live-badge {
+    color: #15803d;
+    background: #eaf9ef;
+    padding: 9px 13px;
+    border-radius: 30px;
+}
+
+.map-wrapper {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 15px;
+}
+
+.map-wrapper > div > div {
+    border-radius: 15px;
+}
+
+.location-icon {
+    font-size: 25px;
+    background: #eff4ff;
+    padding: 12px;
+    border-radius: 13px;
+}
+
+.coordinates-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.coordinate-box {
+    background: #f5f8ff;
+    padding: 18px;
+    border-radius: 13px;
+    min-width: 0;
+}
+
+.coordinate-box span {
+    display: block;
+    color: #8793aa;
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.coordinate-box strong {
+    color: #1d4ed8;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.location-footer {
+    border-top: 1px solid #edf0f6;
+    margin-top: 18px;
+    padding-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    color: #78849c;
+    font-size: 13px;
+}
+
+.location-footer strong {
+    color: #172554;
+}
+
+.passenger-footer {
+    text-align: center;
+    padding: 20px;
+    color: #7c89a1;
+    font-size: 13px;
+}
+
+.passenger-footer span {
+    font-size: 11px;
+}
+
+@media (max-width: 600px) {
     .passenger-header {
-        background: #ffffff;
-        padding: 16px 6%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        box-shadow: 0 2px 15px rgba(20, 40, 90, 0.06);
+        padding: 13px 16px;
     }
 
-    .brand {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .brand-icon {
-        background: #e8efff;
-        padding: 12px;
-        border-radius: 14px;
-        font-size: 25px;
-    }
-
-    .brand h2 {
-        margin: 0;
-        font-size: 21px;
-        color: #1d4ed8;
-    }
-
-    .brand span {
-        color: #8490a8;
-        font-size: 12px;
-    }
-
-    .header-status,
-    .bus-live-status,
-    .live-badge {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .status-dot {
-        height: 9px;
-        width: 9px;
-        border-radius: 50%;
-        background: #16a34a;
-        display: inline-block;
+    .header-status {
+        font-size: 11px;
     }
 
     .passenger-container {
-        max-width: 1150px;
-        margin: auto;
-        padding: 35px 22px;
-    }
-
-    .welcome-section {
-        margin-bottom: 25px;
-    }
-
-    .welcome-label {
-        color: #2563eb;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 1.5px;
+        padding: 24px 14px;
     }
 
     .welcome-section h1 {
-        font-size: 34px;
-        margin: 8px 0;
-        color: #172554;
-    }
-
-    .welcome-description {
-        color: #78849c;
-        margin: 0;
+        font-size: 27px;
     }
 
     .bus-info-card,
-    .location-card,
-    .map-section {
-        background: white;
-        border-radius: 20px;
-        padding: 22px;
-        margin-bottom: 22px;
-        box-shadow: 0 5px 25px rgba(30, 50, 100, 0.05);
+    .map-section,
+    .location-card {
+        padding: 17px;
+        border-radius: 16px;
     }
 
     .bus-info-card {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+        gap: 10px;
     }
 
     .bus-info-left {
-        display: flex;
-        align-items: center;
-        gap: 16px;
+        gap: 9px;
     }
 
     .bus-icon {
-        font-size: 30px;
-        background: #eff4ff;
-        padding: 15px;
-        border-radius: 15px;
-    }
-
-    .route-label {
-        color: #8793aa;
-        font-size: 11px;
-        font-weight: bold;
+        font-size: 23px;
+        padding: 10px;
     }
 
     .bus-info-left h2 {
-        margin: 5px 0;
-        font-size: 22px;
-    }
-
-    .bus-info-left p {
-        color: #8994a9;
-        margin: 0;
-        font-size: 13px;
+        font-size: 18px;
     }
 
     .bus-live-status {
-        color: #15803d;
-        background: #eaf9ef;
-        padding: 10px 14px;
-        border-radius: 30px;
-    }
-
-    .section-heading,
-    .location-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 18px;
-    }
-
-    .section-heading h2,
-    .location-heading h2 {
-        margin: 0 0 6px;
-        font-size: 20px;
-    }
-
-    .section-heading p,
-    .location-heading p {
-        margin: 0;
-        color: #8994a9;
-        font-size: 13px;
-    }
-
-    .live-badge {
-        color: #15803d;
-        background: #eaf9ef;
-        padding: 9px 13px;
-        border-radius: 30px;
-    }
-
-    .map-wrapper {
-        width: 100%;
-        overflow: hidden;
-        border-radius: 15px;
-    }
-
-    .map-wrapper > div > div {
-        border-radius: 15px;
-    }
-
-    .location-icon {
-        font-size: 25px;
-        background: #eff4ff;
-        padding: 12px;
-        border-radius: 13px;
+        font-size: 10px;
+        padding: 8px;
     }
 
     .coordinates-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 15px;
-    }
-
-    .coordinate-box {
-        background: #f5f8ff;
-        padding: 18px;
-        border-radius: 13px;
-        min-width: 0;
-    }
-
-    .coordinate-box span {
-        display: block;
-        color: #8793aa;
-        font-size: 11px;
-        font-weight: bold;
-        margin-bottom: 10px;
+        grid-template-columns: 1fr;
     }
 
     .coordinate-box strong {
-        color: #1d4ed8;
-        font-size: 17px;
-        overflow-wrap: anywhere;
+        font-size: 15px;
     }
-
-    .location-footer {
-        border-top: 1px solid #edf0f6;
-        margin-top: 18px;
-        padding-top: 15px;
-        display: flex;
-        justify-content: space-between;
-        color: #78849c;
-        font-size: 13px;
-    }
-
-    .location-footer strong {
-        color: #172554;
-    }
-
-    .passenger-footer {
-        text-align: center;
-        padding: 20px;
-        color: #7c89a1;
-        font-size: 13px;
-    }
-
-    .passenger-footer span {
-        font-size: 11px;
-    }
-
-    @media (max-width: 600px) {
-        .passenger-header {
-            padding: 13px 16px;
-        }
-
-        .header-status {
-            font-size: 11px;
-        }
-
-        .passenger-container {
-            padding: 24px 14px;
-        }
-
-        .welcome-section h1 {
-            font-size: 27px;
-        }
-
-        .bus-info-card,
-        .map-section,
-        .location-card {
-            padding: 17px;
-            border-radius: 16px;
-        }
-
-        .bus-info-card {
-            gap: 10px;
-        }
-
-        .bus-info-left {
-            gap: 9px;
-        }
-
-        .bus-icon {
-            font-size: 23px;
-            padding: 10px;
-        }
-
-        .bus-info-left h2 {
-            font-size: 18px;
-        }
-
-        .bus-live-status {
-            font-size: 10px;
-            padding: 8px;
-        }
-
-        .coordinates-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .coordinate-box strong {
-            font-size: 15px;
-        }
-    }
+}
