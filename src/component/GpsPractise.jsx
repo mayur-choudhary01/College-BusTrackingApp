@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import SmoothMarker from './SmoothMarker';
+import { useEffect } from 'react';
 import { useMap } from 'react-leaflet';
 
 delete L.Icon.Default.prototype._getIconUrl;
