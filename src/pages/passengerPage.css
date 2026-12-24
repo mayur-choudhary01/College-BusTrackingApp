@@ -1,295 +1,353 @@
-
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-.passenger-page {
-    min-height: 100vh;
-    background: #f3f6fc;
-    color: #172554;
-    font-family: Arial, sans-serif;
+.app-shell {
+  width: 100%;
+  height: 100vh;
+  background: #f4f5fb;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
 }
 
-.passenger-header {
-    background: #ffffff;
-    padding: 16px 6%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 2px 15px rgba(20, 40, 90, 0.06);
+/* Mobile-first App Container */
+.map-screen {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  overflow: hidden;
+  background: #e5e7eb;
 }
 
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+.fullscreen-map {
+  width: 100%;
+  height: 100%;
 }
 
-.brand-icon {
-    background: #e8efff;
-    padding: 12px;
-    border-radius: 14px;
-    font-size: 25px;
+/* Floating Top Search Bar */
+.floating-topbar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.brand h2 {
-    margin: 0;
-    font-size: 21px;
-    color: #1d4ed8;
+.search-box {
+  flex: 1;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
 }
 
-.brand span {
-    color: #8490a8;
-    font-size: 12px;
+.search-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  color: #111827;
 }
 
-.header-status,
-.bus-live-status,
-.live-badge {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    font-weight: 600;
+.bell-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: none;
+  background: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
 }
 
-.status-dot {
-    height: 9px;
-    width: 9px;
-    border-radius: 50%;
-    background: #16a34a;
-    display: inline-block;
+.bell-badge {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
+  border-radius: 50%;
 }
 
-.passenger-container {
-    max-width: 1150px;
-    margin: auto;
-    padding: 35px 22px;
+/* Floating Bottom Sheet Card */
+.bottom-sheet {
+  position: absolute;
+  bottom: 16px;
+  left: 14px;
+  right: 14px;
+  z-index: 1000;
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
 }
 
-.welcome-section {
-    margin-bottom: 25px;
+.driver-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
-.welcome-label {
-    color: #2563eb;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
+.driver-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fef3c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
 }
 
-.welcome-section h1 {
-    font-size: 34px;
-    margin: 8px 0;
-    color: #172554;
+.driver-meta {
+  flex: 1;
+  font-size: 13px;
+  color: #4b5563;
+  line-height: 1.5;
 }
 
-.welcome-description {
-    color: #78849c;
-    margin: 0;
+.driver-meta strong {
+  color: #111827;
 }
 
-.bus-info-card,
-.location-card,
-.map-section {
-    background: white;
-    border-radius: 20px;
-    padding: 22px;
-    margin-bottom: 22px;
-    box-shadow: 0 5px 25px rgba(30, 50, 100, 0.05);
+.live-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
-.bus-info-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.live-pill.online {
+  background: #dcfce7;
+  color: #16a34a;
 }
 
-.bus-info-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
+.live-pill.waiting {
+  background: #fef3c7;
+  color: #d97706;
 }
 
-.bus-icon {
-    font-size: 30px;
-    background: #eff4ff;
-    padding: 15px;
-    border-radius: 15px;
+.trip-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid #f3f4f6;
+  border-bottom: 1px solid #f3f4f6;
+  margin-bottom: 10px;
+  text-align: center;
 }
 
-.route-label {
-    color: #8793aa;
-    font-size: 11px;
-    font-weight: bold;
+.trip-stats span {
+  display: block;
+  font-size: 11px;
+  color: #6b7280;
 }
 
-.bus-info-left h2 {
-    margin: 5px 0;
-    font-size: 22px;
+.trip-stats strong {
+  font-size: 13px;
+  color: #111827;
 }
 
-.bus-info-left p {
-    color: #8994a9;
-    margin: 0;
-    font-size: 13px;
+.gps-strip {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #6b7280;
+  background: #f9fafb;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-bottom: 12px;
 }
 
-.bus-live-status {
-    color: #15803d;
-    background: #eaf9ef;
-    padding: 10px 14px;
-    border-radius: 30px;
+.action-row {
+  display: flex;
+  gap: 10px;
 }
 
-.section-heading,
-.location-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 18px;
+.call-driver-btn {
+  flex: 1;
+  background: #52b768;
+  color: #ffffff;
+  text-decoration: none;
+  text-align: center;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.section-heading h2,
-.location-heading h2 {
-    margin: 0 0 6px;
-    font-size: 20px;
+.journey-toggle-btn {
+  flex: 1;
+  background: #eef2ff;
+  color: #3730a3;
+  border: none;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.section-heading p,
-.location-heading p {
-    margin: 0;
-    color: #8994a9;
-    font-size: 13px;
+/* Journey Status Screen (3rd screen style) */
+.journey-screen {
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 16px;
+  background: #f3f4fc;
 }
 
-.live-badge {
-    color: #15803d;
-    background: #eaf9ef;
-    padding: 9px 13px;
-    border-radius: 30px;
+.journey-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
 }
 
-.map-wrapper {
-    width: 100%;
-    overflow: hidden;
-    border-radius: 15px;
+.back-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: #ffffff;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-.map-wrapper > div > div {
-    border-radius: 15px;
+.ui-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
 }
 
-.location-icon {
-    font-size: 25px;
-    background: #eff4ff;
-    padding: 12px;
-    border-radius: 13px;
+.timeline-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  position: relative;
+  padding-bottom: 22px;
 }
 
-.coordinates-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
+.timeline-item:last-child {
+  padding-bottom: 0;
 }
 
-.coordinate-box {
-    background: #f5f8ff;
-    padding: 18px;
-    border-radius: 13px;
-    min-width: 0;
+.timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 0;
+  width: 2px;
+  background: #e5e7eb;
 }
 
-.coordinate-box span {
-    display: block;
-    color: #8793aa;
-    font-size: 11px;
-    font-weight: bold;
-    margin-bottom: 10px;
+.timeline-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+  z-index: 1;
 }
 
-.coordinate-box strong {
-    color: #1d4ed8;
-    font-size: 17px;
-    overflow-wrap: anywhere;
+.timeline-item.done .timeline-dot {
+  background: #22c55e;
+  color: #ffffff;
 }
 
-.location-footer {
-    border-top: 1px solid #edf0f6;
-    margin-top: 18px;
-    padding-top: 15px;
-    display: flex;
-    justify-content: space-between;
-    color: #78849c;
-    font-size: 13px;
+.timeline-item.active .timeline-dot {
+  background: #ffffff;
+  border: 3px solid #6366f1;
 }
 
-.location-footer strong {
-    color: #172554;
+.timeline-item.pending .timeline-dot {
+  background: #d1d5db;
+  width: 14px;
+  height: 14px;
+  margin: 7px;
 }
 
-.passenger-footer {
-    text-align: center;
-    padding: 20px;
-    color: #7c89a1;
-    font-size: 13px;
+.timeline-text strong {
+  display: block;
+  font-size: 14px;
+  color: #111827;
 }
 
-.passenger-footer span {
-    font-size: 11px;
+.timeline-text span {
+  font-size: 12px;
+  color: #6b7280;
 }
 
-@media (max-width: 600px) {
-    .passenger-header {
-        padding: 13px 16px;
-    }
+.notifications-card h4 {
+  margin-bottom: 12px;
+  color: #111827;
+}
 
-    .header-status {
-        font-size: 11px;
-    }
+.notif-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
 
-    .passenger-container {
-        padding: 24px 14px;
-    }
+.notif-check {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: bold;
+}
 
-    .welcome-section h1 {
-        font-size: 27px;
-    }
+.notif-row strong {
+  display: block;
+  font-size: 13px;
+  color: #111827;
+}
 
-    .bus-info-card,
-    .map-section,
-    .location-card {
-        padding: 17px;
-        border-radius: 16px;
-    }
+.notif-row span {
+  font-size: 11px;
+  color: #6b7280;
+}
 
-    .bus-info-card {
-        gap: 10px;
-    }
-
-    .bus-info-left {
-        gap: 9px;
-    }
-
-    .bus-icon {
-        font-size: 23px;
-        padding: 10px;
-    }
-
-    .bus-info-left h2 {
-        font-size: 18px;
-    }
-
-    .bus-live-status {
-        font-size: 10px;
-        padding: 8px;
-    }
-
-    .coordinates-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .coordinate-box strong {
-        font-size: 15px;
-    }
+.emergency-btn {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  background: #ef4444;
+  color: #ffffff;
+  text-decoration: none;
+  text-align: center;
+  padding: 13px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
 }
