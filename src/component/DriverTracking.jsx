@@ -1,27 +1,33 @@
 
-import { useState, useRef, useEffect } from "react";
-import socket from "../socket";
+import { useState } from "react";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { Geolocation } from "@capacitor/geolocation";
 import "./DriverTracking.css";
 
-function DriverTracking() {
-    const watchGps = useRef(null);
-    const lastGpsTime = useRef(null);
+const LocationService = registerPlugin("LocationService");
 
+function DriverTracking() {
     const [tracking, setTracking] = useState(false);
     const [error, setError] = useState("");
+    const [starting, setStarting] = useState(false);
 
     async function handleStart() {
-        if (watchGps.current !== null) return;
+        if (tracking || starting) return;
 
         try {
+            setStarting(true);
             setError("");
-            lastGpsTime.current = null;
+
+            // Native Android app check
+            if (!Capacitor.isNativePlatform()) {
+                setError("Native Android app is required.");
+                return;
+            }
 
             // Step 1: Check location permission
             let permission = await Geolocation.checkPermissions();
 
-            // Step 2: Request permission if required
+            // Step 2: Request location permission
             if (
                 permission.location !== "granted" &&
                 permission.coarseLocation !== "granted"
@@ -29,120 +35,58 @@ function DriverTracking() {
                 permission = await Geolocation.requestPermissions();
             }
 
-            // Step 3: Verify permission
+            // Step 3: Verify location permission
             if (
                 permission.location !== "granted" &&
                 permission.coarseLocation !== "granted"
             ) {
-                setError("Location permission denied");
+                setError("Location permission denied.");
                 return;
             }
 
-            // Step 4: Connect socket if disconnected
-            if (!socket.connected) {
-                socket.connect();
+            // Step 4: Request notification permission
+            const notificationResult =
+                await LocationService.requestNotificationPermission();
+
+            if (!notificationResult.granted) {
+                console.warn(
+                    "Notification permission denied. Tracking will still be attempted."
+                );
             }
 
-            // Step 5: Start GPS tracking
-            watchGps.current = await Geolocation.watchPosition(
-                {
-    enableHighAccuracy: true,
-    timeout: 15000,
-    maximumAge: 0,
-    interval:2000,
-    minimumUpdateInterval: 1000
-},
-                (location, gpsError) => {
+            // Step 5: Start native Android foreground service
+            const result = await LocationService.start();
 
-                    if (gpsError) {
-                        console.log("GPS ERROR:", gpsError);
-                        setError(gpsError.message);
-                        return;
-                    }
-
-                    if (!location) return;
-
-                    const now = Date.now();
-
-                    // Calculate GPS update interval
-                    const timeGap = lastGpsTime.current
-                        ? now - lastGpsTime.current
-                        : 0;
-
-                    lastGpsTime.current = now;
-
-                    const lat = location.coords.latitude;
-                    const lng = location.coords.longitude;
-                    const accuracy = location.coords.accuracy;
-
-                    const busData = {
-                        busId: 101,
-                        latitude: lat,
-                        longitude: lng,
-                        accuracy: accuracy,
-                        timestamp: location.timestamp
-                    };
-
-                    console.log("GPS UPDATE:", {
-                        latitude: lat,
-                        longitude: lng,
-                        accuracy: accuracy,
-                        timeGap: `${timeGap} ms`,
-                        gpsTimestamp: new Date(
-                            location.timestamp
-                        ).toLocaleTimeString()
-                    });
-
-                    // Send location to backend
-                    if (socket.connected) {
-                        socket.emit("bus-location", busData);
-                        console.log("LOCATION SENT:", busData);
-                    } else {
-                        console.warn(
-                            "Socket disconnected. Location not sent."
-                        );
-                    }
-                }
-            );
+            console.log("NATIVE SERVICE:", result);
 
             setTracking(true);
 
-            console.log("GPS TRACKING STARTED");
+            console.log("NATIVE GPS TRACKING STARTED");
 
-        } catch (error) {
-            console.log("LOCATION ERROR:", error);
-            setError(error.message || "Unable to start GPS tracking");
+        } catch (err) {
+            console.error("TRACKING START ERROR:", err);
+            setError(err.message || "Unable to start tracking.");
+        } finally {
+            setStarting(false);
         }
     }
 
-    // Stop GPS tracking
+    // Stop native Android service
     async function handleStop() {
-        if (watchGps.current !== null) {
-            await Geolocation.clearWatch({
-                id: watchGps.current
-            });
+        try {
+            setError("");
 
-            watchGps.current = null;
+            const result = await LocationService.stop();
+
+            console.log("NATIVE SERVICE STOPPED:", result);
+
+            setTracking(false);
+
+        } catch (err) {
+            console.error("TRACKING STOP ERROR:", err);
+            setError(err.message || "Unable to stop tracking.");
         }
-
-        lastGpsTime.current = null;
-        setTracking(false);
-
-        console.log("GPS TRACKING STOPPED");
     }
-
-    // Cleanup on component unmount
-    useEffect(() => {
-        return () => {
-            if (watchGps.current !== null) {
-                Geolocation.clearWatch({
-                    id: watchGps.current
-                });
-
-                watchGps.current = null;
-            }
-        };
-    }, []);
 
     return (
         <div className="driver-dashboard">
@@ -186,13 +130,18 @@ function DriverTracking() {
                     <button
                         className={tracking ? "stop-button" : "start-button"}
                         onClick={tracking ? handleStop : handleStart}
+                        disabled={starting}
                     >
-                        {tracking ? "STOP TRIP" : "START TRIP"}
+                        {starting
+                            ? "STARTING..."
+                            : tracking
+                                ? "STOP TRIP"
+                                : "START TRIP"}
                     </button>
 
                     <p>
                         {tracking
-                            ? "GPS tracking is active"
+                            ? "Background GPS tracking is active"
                             : "Start your trip to share live location"}
                     </p>
                 </section>
