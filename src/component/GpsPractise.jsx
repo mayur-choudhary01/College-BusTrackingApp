@@ -1,6 +1,8 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import SmoothMarker from './SmoothMarker';
+import { useMap } from 'react-leaflet';
+
 delete L.Icon.Default.prototype._getIconUrl;
 
 L.Icon.Default.mergeOptions({
@@ -20,6 +22,17 @@ import 'leaflet/dist/leaflet.css';
 
 const GpsPractise = ({ position }) => {
 
+    
+         // change map view
+      function ChangeMApview() {
+        const map = useMap();
+        useEffect(() => {
+          map.setView(position, 13, {
+            duration: 3,
+          });
+        }, [position, map]);
+        return null;
+      }
     return (
         <div>
 
@@ -43,7 +56,7 @@ const GpsPractise = ({ position }) => {
                 {position && (
                    <SmoothMarker position={position}/>
                 )}
-
+<ChangeMApview/>
             </MapContainer>
 
         </div>

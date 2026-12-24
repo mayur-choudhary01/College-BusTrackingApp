@@ -8,16 +8,7 @@ function PassengerPage() {
   const [busLocation, setBusLocation] = useState(null);
   const [position, setPosition] = useState(null);
 
-  // change map view
-  function ChangeMApview() {
-    const map = useMap();
-    useEffect(() => {
-      map.setView(busLocation, 13, {
-        duration: 3,
-      });
-    }, [position, map]);
-    return null;
-  }
+ 
 
   useEffect(() => {
     const handleBusLocation = (data) => {
@@ -39,7 +30,7 @@ function PassengerPage() {
 
   return (
     <div className="passenger-page">
-      <ChangeMApview />
+    
       {/* Header */}
       <header className="passenger-header">
         <div className="brand">

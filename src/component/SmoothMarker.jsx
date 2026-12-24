@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Marker, Popup } from 'react-leaflet';
+import { Marker, Popup, } from 'react-leaflet';
 
 
 function SmoothMarker({position}){
     const [markerPosition,setMarkerPosition] = useState(position);
+
 
         useEffect(()=>{
             if(!position) return;
