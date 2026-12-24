@@ -635,44 +635,30 @@
 
 /* 
  */
- .live-bus-info {
-  background: white;
+ .rm-map-container {
+  overflow: visible !important;
+}
+
+.live-bus-info {
+  display: block !important;
+  position: relative;
+  z-index: 10;
+  width: calc(100% - 30px);
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #222222;
   padding: 16px;
-  margin: 15px;
+  margin: 15px auto;
   border-radius: 16px;
-  color: #222;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
 }
 
 .bus-info-header {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.bus-info-header h3 {
-  margin: 0;
-}
-
-.live-status {
-  color: #15803d;
-  background: #dcfce7;
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.waiting-status {
-  color: #b45309;
-  background: #fef3c7;
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: bold;
+  align-items: center;
 }
 
 .live-bus-info p {
-  margin: 9px 0;
-  font-size: 14px;
+  margin: 10px 0;
 }
