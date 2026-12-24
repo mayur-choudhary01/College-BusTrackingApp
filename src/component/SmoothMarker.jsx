@@ -1,49 +1,63 @@
-import { useEffect, useState } from 'react';
-import { Marker, Popup, } from 'react-leaflet';
 
+import { useEffect, useRef, useState } from "react";
+import { Marker, Popup } from "react-leaflet";
 
-function SmoothMarker({position}){
-    const [markerPosition,setMarkerPosition] = useState(position);
+function SmoothMarker({ position }) {
+  const [markerPosition, setMarkerPosition] = useState(position);
 
+  const currentPosition = useRef(position);
 
-        useEffect(()=>{
-            if(!position) return;
+  useEffect(() => {
+    if (
+      !position ||
+      !Number.isFinite(position[0]) ||
+      !Number.isFinite(position[1])
+    ) {
+      return;
+    }
 
-            const start = markerPosition;
-            const end = position;
-            const steps = 50;
-            let currentStep = 0;
+    const start = currentPosition.current;
+    const end = position;
 
-            const interval = setInterval(()=>{
-                currentStep++;
-                    const progress = currentStep / steps;
-                    const latitude =
-                        start[0] + (end[0] - start[0]) * progress;
+    const steps = 50;
+    const duration = 1000;
+    const intervalTime = duration / steps;
 
-                    const longitude =
-                    start[1] + (end[1] - start[1]) * progress;
+    let currentStep = 0;
 
-                    setMarkerPosition([latitude, longitude]);
-                    if (currentStep >= steps) {
-                        clearInterval(interval);
-                    }
-         },20);
-        return ()=> clearInterval(interval);
-        },[position])
+    const interval = setInterval(() => {
+      currentStep++;
 
+      const progress = Math.min(currentStep / steps, 1);
 
+      const latitude =
+        start[0] + (end[0] - start[0]) * progress;
 
+      const longitude =
+        start[1] + (end[1] - start[1]) * progress;
 
-    return (
-        <div>
-   <Marker position={markerPosition}>
-            <Popup>
-                Bus Current Location
-            </Popup>
-        </Marker>
+      const newPosition = [latitude, longitude];
 
+      currentPosition.current = newPosition;
+      setMarkerPosition(newPosition);
 
-        </div>
-    );
+      if (currentStep >= steps) {
+        clearInterval(interval);
+      }
+    }, intervalTime);
+
+    return () => clearInterval(interval);
+  }, [position]);
+
+  return (
+    <Marker position={markerPosition}>
+      <Popup>
+        <strong>RouteMitra Bus</strong>
+        <br />
+        Live Bus Location
+      </Popup>
+    </Marker>
+  );
 }
-export default SmoothMarker
+
+export default SmoothMarker;
