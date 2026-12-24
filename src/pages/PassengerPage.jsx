@@ -13,19 +13,54 @@ function PassengerPage() {
   const [skipToday, setSkipToday] = useState(false);
   const [recenterSignal, setRecenterSignal] = useState(0);
 const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
-
+const [gpsPoints, setGpsPoints] = useState([]);
 
   useEffect(() => {
     const handleConnect = () => {
       console.log("Passenger connected:", socket.id);
     };
 
-  const handleBusLocation = (data) => {
+const handleBusLocation = (data) => {
   console.log("Passenger received:", data);
+
+  if (
+    !Number.isFinite(data.latitude) ||
+    !Number.isFinite(data.longitude)
+  ) {
+    return;
+  }
 
   setPosition([data.latitude, data.longitude]);
   setBusLocation(data);
   setLastUpdatedAt(Date.now());
+
+  // OSRM ke liye GPS data save karna
+  const gpsPoint = {
+    latitude: data.latitude,
+    longitude: data.longitude,
+    accuracy: Number.isFinite(data.accuracy)
+      ? data.accuracy
+      : null,
+    timestamp: Number.isFinite(data.timestamp)
+      ? data.timestamp
+      : Date.now(),
+  };
+
+  setGpsPoints((previousPoints) => {
+    const lastPoint = previousPoints[previousPoints.length - 1];
+
+    // Exact duplicate point avoid karo
+    if (
+      lastPoint &&
+      lastPoint.latitude === gpsPoint.latitude &&
+      lastPoint.longitude === gpsPoint.longitude
+    ) {
+      return previousPoints;
+    }
+
+    // Filhaal latest 100 GPS points maintain karenge
+    return [...previousPoints.slice(-99), gpsPoint];
+  });
 };
     socket.on("connect", handleConnect);
     socket.on("bus-location", handleBusLocation);
@@ -409,9 +444,10 @@ const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
         {/* Untouched GpsPractise Map Component */}
         <div className="rm-map-container">
           <GpsPractise
-            position={position || [22.7196, 75.8577]}
-            recenterSignal={recenterSignal}
-          />{" "}
+  position={position}
+  gpsPoints={gpsPoints}
+  recenterSignal={recenterSignal}
+/>{" "}
           <div className="live-bus-info">
   <div className="bus-info-header">
     <h3>Bus Information</h3>
