@@ -6,102 +6,142 @@ import "./DriverTracking.css";
 
 function DriverTracking() {
     const watchGps = useRef(null);
+    const lastGpsTime = useRef(null);
 
     const [tracking, setTracking] = useState(false);
     const [error, setError] = useState("");
 
-   async function handleStart() {
-    if (watchGps.current !== null) return;
+    async function handleStart() {
+        if (watchGps.current !== null) return;
 
-    try {
-        setError("");
+        try {
+            setError("");
+            lastGpsTime.current = null;
 
-        // Step 1: Check location permission
-        let permission = await Geolocation.checkPermissions();
+            // Step 1: Check location permission
+            let permission = await Geolocation.checkPermissions();
 
-        // Step 2: Request permission if needed
-        if (
-            permission.location !== "granted" &&
-            permission.coarseLocation !== "granted"
-        ) {
-            permission = await Geolocation.requestPermissions();
-        }
+            // Step 2: Request permission if required
+            if (
+                permission.location !== "granted" &&
+                permission.coarseLocation !== "granted"
+            ) {
+                permission = await Geolocation.requestPermissions();
+            }
 
-        // Step 3: Check permission result
-        if (
-            permission.location !== "granted" &&
-            permission.coarseLocation !== "granted"
-        ) {
-            setError("Location permission denied");
-            return;
-        }
+            // Step 3: Verify permission
+            if (
+                permission.location !== "granted" &&
+                permission.coarseLocation !== "granted"
+            ) {
+                setError("Location permission denied");
+                return;
+            }
 
-        // Step 4: Start GPS tracking
-        watchGps.current = await Geolocation.watchPosition(
-            {
-                enableHighAccuracy: true,
-                timeout: 15000,
-                maximumAge: 0
-            },
-            (location, error) => {
-                if (error) {
-                    console.log("GPS ERROR:", error);
-                    setError(error.message);
-                    return;
-                }
+            // Step 4: Connect socket if disconnected
+            if (!socket.connected) {
+                socket.connect();
+            }
 
-                if (location) {
+            // Step 5: Start GPS tracking
+            watchGps.current = await Geolocation.watchPosition(
+                {
+                    enableHighAccuracy: true,
+                    timeout: 20000,
+                    maximumAge: 0,
+                    minimumUpdateInterval: 1000
+                },
+                (location, gpsError) => {
+
+                    if (gpsError) {
+                        console.log("GPS ERROR:", gpsError);
+                        setError(gpsError.message);
+                        return;
+                    }
+
+                    if (!location) return;
+
+                    const now = Date.now();
+
+                    // Calculate GPS update interval
+                    const timeGap = lastGpsTime.current
+                        ? now - lastGpsTime.current
+                        : 0;
+
+                    lastGpsTime.current = now;
+
                     const lat = location.coords.latitude;
                     const lng = location.coords.longitude;
                     const accuracy = location.coords.accuracy;
 
-                    console.log("GPS SUCCESS:", lat, lng, accuracy);
-console.log("SOCKET CONNECTED:", socket.connected);
-
-                    console.log("SENDING LOCATION:", {
-    latitude: lat,
-    longitude: lng
-});
-
-                    socket.emit("bus-location", {
+                    const busData = {
                         busId: 101,
                         latitude: lat,
                         longitude: lng,
-                        accuracy: accuracy
+                        accuracy: accuracy,
+                        timestamp: location.timestamp
+                    };
+
+                    console.log("GPS UPDATE:", {
+                        latitude: lat,
+                        longitude: lng,
+                        accuracy: accuracy,
+                        timeGap: `${timeGap} ms`,
+                        gpsTimestamp: new Date(
+                            location.timestamp
+                        ).toLocaleTimeString()
                     });
+
+                    // Send location to backend
+                    if (socket.connected) {
+                        socket.emit("bus-location", busData);
+                        console.log("LOCATION SENT:", busData);
+                    } else {
+                        console.warn(
+                            "Socket disconnected. Location not sent."
+                        );
+                    }
                 }
-            }
-        );
+            );
 
-        setTracking(true);
+            setTracking(true);
 
-    } catch (error) {
-        console.log("LOCATION ERROR:", error);
-        setError(error.message);
+            console.log("GPS TRACKING STARTED");
+
+        } catch (error) {
+            console.log("LOCATION ERROR:", error);
+            setError(error.message || "Unable to start GPS tracking");
+        }
     }
-}
 
+    // Stop GPS tracking
     async function handleStop() {
-    if (watchGps.current !== null) {
-        await Geolocation.clearWatch({
-            id: watchGps.current
-        });
-
-        watchGps.current = null;
-    }
-
-    setTracking(false);
-}
-
-   useEffect(() => {
-    return () => {
         if (watchGps.current !== null) {
-            Geolocation.clearWatch({
+            await Geolocation.clearWatch({
                 id: watchGps.current
             });
+
+            watchGps.current = null;
         }
-    };
-}, []);
+
+        lastGpsTime.current = null;
+        setTracking(false);
+
+        console.log("GPS TRACKING STOPPED");
+    }
+
+    // Cleanup on component unmount
+    useEffect(() => {
+        return () => {
+            if (watchGps.current !== null) {
+                Geolocation.clearWatch({
+                    id: watchGps.current
+                });
+
+                watchGps.current = null;
+            }
+        };
+    }, []);
 
     return (
         <div className="driver-dashboard">

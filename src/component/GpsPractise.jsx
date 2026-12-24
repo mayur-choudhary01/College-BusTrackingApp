@@ -31,7 +31,7 @@ function ChangeMapView({ position }) {
   useEffect(() => {
     if (!position) return;
 
-    map.setView(position, 13);
+    map.panTo(position);
   }, [position, map]);
 
   return null;
