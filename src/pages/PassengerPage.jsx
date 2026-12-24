@@ -4,6 +4,25 @@ import GpsPractise from "../component/GpsPractise";
 import socket from "../socket";
 import "./passengerPage.css";
 
+function getDistanceInMeters(point1, point2) {
+  const R = 6371000;
+
+  const toRad = (value) => (value * Math.PI) / 180;
+
+  const lat1 = toRad(point1.latitude);
+  const lat2 = toRad(point2.latitude);
+
+  const deltaLat = toRad(point2.latitude - point1.latitude);
+  const deltaLng = toRad(point2.longitude - point1.longitude);
+
+  const a =
+    Math.sin(deltaLat / 2) ** 2 +
+    Math.cos(lat1) *
+      Math.cos(lat2) *
+      Math.sin(deltaLng / 2) ** 2;
+
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 function PassengerPage() {
   const [busLocation, setBusLocation] = useState(null);
