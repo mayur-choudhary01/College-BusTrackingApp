@@ -1,8 +1,10 @@
+
 import { useState, useEffect, useRef } from "react";
 import GpsPractise from "../component/GpsPractise";
 import socket from "../socket";
 import "./passengerPage.css";
 
+// Distance between two GPS coordinates in meters
 function getDistanceInMeters(point1, point2) {
   const R = 6371000;
 
@@ -26,114 +28,121 @@ function getDistanceInMeters(point1, point2) {
 function PassengerPage() {
   const [busLocation, setBusLocation] = useState(null);
   const [position, setPosition] = useState(null);
-  const [screen, setScreen] = useState("welcome"); // "welcome" | "map"
+
+  const [screen, setScreen] = useState("welcome");
   const [searchRoute, setSearchRoute] = useState("Route 12B");
   const [alertOn, setAlertOn] = useState(true);
   const [showStops, setShowStops] = useState(false);
   const [skipToday, setSkipToday] = useState(false);
   const [recenterSignal, setRecenterSignal] = useState(0);
-const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
-const [gpsPoints, setGpsPoints] = useState([]);
-const lastAcceptedGpsRef = useRef(null);
-const pendingGpsRef = useRef(null);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
+
+  // Only accepted GPS points are used for drawing the route
+  const [gpsPoints, setGpsPoints] = useState([]);
+
+  const lastAcceptedGpsRef = useRef(null);
+  const pendingGpsRef = useRef(null);
+
   useEffect(() => {
     const handleConnect = () => {
       console.log("Passenger connected:", socket.id);
     };
 
-const handleBusLocation = (data) => {
-  console.log("Passenger received:", data);
+    const handleBusLocation = (data) => {
+      console.log("Passenger received:", data);
 
-  if (
-    !Number.isFinite(data.latitude) ||
-    !Number.isFinite(data.longitude)
-  ) {
-    return;
-  }
+      if (
+        !Number.isFinite(data.latitude) ||
+        !Number.isFinite(data.longitude)
+      ) {
+        return;
+      }
 
-  // 1. Raw GPS location: live tracking ke liye
-  setPosition([data.latitude, data.longitude]);
-  setBusLocation(data);
-  setLastUpdatedAt(Date.now());
+      // 1. Always update live GPS position
+      setPosition([data.latitude, data.longitude]);
+      setBusLocation(data);
+      setLastUpdatedAt(Date.now());
 
-  // 2. GPS accuracy check
-  const accuracy = data.accuracy;
+      // 2. Check GPS accuracy
+      const accuracy = data.accuracy;
 
-  if (!Number.isFinite(accuracy) || accuracy > 25) {
-    console.log("GPS rejected: Poor accuracy", accuracy);
-    return;
-  }
+      if (
+        !Number.isFinite(accuracy) ||
+        accuracy > 25
+      ) {
+        console.log("GPS rejected: Poor accuracy", accuracy);
+        return;
+      }
 
-  const gpsPoint = {
-    latitude: data.latitude,
-    longitude: data.longitude,
-    accuracy,
-    timestamp: Number.isFinite(data.timestamp)
-      ? data.timestamp
-      : Date.now(),
-  };
+      const gpsPoint = {
+        latitude: data.latitude,
+        longitude: data.longitude,
+        accuracy,
+        timestamp: Number.isFinite(data.timestamp)
+          ? data.timestamp
+          : Date.now(),
+      };
 
-  const lastAccepted = lastAcceptedGpsRef.current;
+      const lastAccepted = lastAcceptedGpsRef.current;
 
-  // 3. First GPS point
-  if (!lastAccepted) {
-    lastAcceptedGpsRef.current = gpsPoint;
+      // 3. Accept the first GPS point
+      if (!lastAccepted) {
+        lastAcceptedGpsRef.current = gpsPoint;
 
-    setGpsPoints((previous) => [...previous, gpsPoint]);
+        setGpsPoints([gpsPoint]);
 
-    console.log("GPS starting point accepted");
-    return;
-  }
+        console.log("Starting GPS point accepted");
+        return;
+      }
 
-  // 4. Last accepted point se distance calculate karo
-  const distance = getDistanceInMeters(
-    lastAccepted,
-    gpsPoint
-  );
+      // 4. Calculate distance from last accepted point
+      const distance = getDistanceInMeters(
+        lastAccepted,
+        gpsPoint
+      );
 
-  console.log("Distance from last accepted point:", distance);
+      console.log("Distance:", distance.toFixed(2), "meters");
 
-  // 5. Small movement ko GPS drift samjho
-  if (distance < 10) {
-    pendingGpsRef.current = null;
+      // 5. Ignore very small GPS fluctuations
+      if (distance < 8) {
+        console.log("GPS drift ignored");
+        return;
+      }
 
-    console.log("GPS drift ignored");
-    return;
-  }
+      // 6. Check movement confirmation
+      const pending = pendingGpsRef.current;
 
-  // 6. Movement confirmation ke liye candidate save karo
-  const pending = pendingGpsRef.current;
+      if (!pending) {
+        pendingGpsRef.current = gpsPoint;
 
-  if (!pending) {
-    pendingGpsRef.current = gpsPoint;
+        console.log("Possible movement detected");
+        return;
+      }
 
-    console.log("Possible movement detected. Waiting for confirmation");
-    return;
-  }
+      const confirmationDistance = getDistanceInMeters(
+        pending,
+        gpsPoint
+      );
 
-  // 7. Next point se movement verify karo
-  const confirmationDistance = getDistanceInMeters(
-    pending,
-    gpsPoint
-  );
+      // 7. Confirm movement if consecutive points are nearby
+      if (confirmationDistance <= 30) {
+        lastAcceptedGpsRef.current = gpsPoint;
+        pendingGpsRef.current = null;
 
-  if (confirmationDistance <= 25) {
-    lastAcceptedGpsRef.current = gpsPoint;
-    pendingGpsRef.current = null;
+        setGpsPoints((previous) => [
+          ...previous.slice(-99),
+          pending,
+          gpsPoint,
+        ]);
 
-    setGpsPoints((previous) => [
-      ...previous,
-      pending,
-      gpsPoint,
-    ]);
+        console.log("Actual movement confirmed");
+      } else {
+        pendingGpsRef.current = gpsPoint;
 
-    console.log("Actual movement confirmed. GPS points accepted");
-  } else {
-    pendingGpsRef.current = gpsPoint;
+        console.log("Movement confirmation restarted");
+      }
+    };
 
-    console.log("Movement not confirmed. New candidate saved");
-  }
-};
     socket.on("connect", handleConnect);
     socket.on("bus-location", handleBusLocation);
 
@@ -155,6 +164,7 @@ const handleBusLocation = (data) => {
     const text = busLocation
       ? `Bus ${searchRoute} live location: https://www.google.com/maps?q=${busLocation.latitude},${busLocation.longitude}`
       : `Track ${searchRoute} live on RouteMitra!`;
+
     if (navigator.share) {
       navigator.share({ title: "RouteMitra Live Bus", text });
     } else {
@@ -162,6 +172,9 @@ const handleBusLocation = (data) => {
       alert("Location link copy ho gaya!");
     }
   };
+
+  // Yahan se apna existing return (...) aur complete UI same rakho.
+
 
   // ==========================================
   // SCREEN 1: RouteMitra Splash / Welcome

@@ -2,7 +2,7 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -23,6 +23,7 @@ L.Icon.Default.mergeOptions({
     "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
 });
 
+// Map ko bus ki current location par follow karwana
 function ChangeMapView({ position }) {
   const map = useMap();
 
@@ -38,140 +39,17 @@ function ChangeMapView({ position }) {
 const GpsPractise = ({ position, gpsPoints = [] }) => {
   const defaultPosition = [22.7196, 75.8577];
 
-  // OSRM se matched road coordinates
-  const [routePath, setRoutePath] = useState([]);
-
-  // Last successfully submitted GPS timestamp
-  const lastProcessedTimestamp = useRef(0);
-
-  // Prevent older API responses replacing newer paths
-  const requestId = useRef(0);
-
-  useEffect(() => {
-    if (!gpsPoints || gpsPoints.length < 5) return;
-
-    // Find new GPS readings
-    const newPoints = gpsPoints
-      .filter(
-        (point) =>
-          Number.isFinite(point.latitude) &&
-          Number.isFinite(point.longitude) &&
-          Number.isFinite(point.timestamp) &&
-          point.timestamp > lastProcessedTimestamp.current
-      )
-      .sort((a, b) => a.timestamp - b.timestamp);
-
-    // Wait for 5 new GPS readings
-    if (newPoints.length < 5) return;
-
-    // Keep last 2 old points for route continuity
-    const previousPoints = gpsPoints
-      .filter(
-        (point) =>
-          point.timestamp <= lastProcessedTimestamp.current
-      )
-      .slice(-2);
-
-    const batch = [...previousPoints, ...newPoints];
-
-    // OSRM timestamps must be increasing in seconds
-    const validBatch = [];
-    let previousTimestamp = -1;
-
-    for (const point of batch) {
-      const timestamp = Math.floor(point.timestamp / 1000);
-
-      if (timestamp <= previousTimestamp) continue;
-
-      validBatch.push({ ...point, timestamp });
-      previousTimestamp = timestamp;
-    }
-
-    if (validBatch.length < 5) return;
-
-    // Mark these points as submitted
-    lastProcessedTimestamp.current =
-      newPoints[newPoints.length - 1].timestamp;
-
-    const currentRequest = ++requestId.current;
-
-    async function matchGPSRoute() {
-      try {
-        const coordinates = validBatch
-          .map(
-            (point) =>
-              `${point.longitude},${point.latitude}`
-          )
-          .join(";");
-
-        const timestamps = validBatch
-          .map((point) => point.timestamp)
-          .join(";");
-
-        const radiuses = validBatch
-          .map((point) =>
-            point.accuracy != null
-              ? Math.max(5, Math.min(point.accuracy, 100))
-              : 25
-          )
-          .join(";");
-
-        const url =
-          `https://router.project-osrm.org/match/v1/driving/${coordinates}` +
-          `?timestamps=${timestamps}` +
-          `&radiuses=${radiuses}` +
-          `&geometries=geojson` +
-          `&overview=full` +
-          `&steps=false`;
-
-        console.log("Sending GPS points to OSRM:", validBatch.length);
-
-        const response = await fetch(url);
-        const result = await response.json();
-
-        // Ignore old responses
-        if (currentRequest !== requestId.current) return;
-
-        if (
-          result.code !== "Ok" ||
-          !result.matchings?.length
-        ) {
-          console.warn("OSRM Match failed:", result.code);
-          return;
-        }
-
-        // Convert GeoJSON [longitude, latitude]
-        // into Leaflet [latitude, longitude]
-        const matchedCoordinates =
-          result.matchings[0].geometry.coordinates.map(
-            ([longitude, latitude]) => [latitude, longitude]
-          );
-
-        if (matchedCoordinates.length < 2) return;
-
-        console.log(
-          "OSRM matched road coordinates:",
-          matchedCoordinates.length
-        );
-
-        // Append the new matched road segment
-        setRoutePath((previousPath) => {
-          if (previousPath.length === 0) {
-            return matchedCoordinates;
-          }
-
-          return [
-            ...previousPath,
-            ...matchedCoordinates.slice(1),
-          ];
-        });
-      } catch (error) {
-        console.error("OSRM request error:", error);
-      }
-    }
-
-    matchGPSRoute();
-  }, [gpsPoints]);
+  // GPS coordinates ko Leaflet format [latitude, longitude] mein convert karo
+  const routePath = gpsPoints
+    .filter(
+      (point) =>
+        Number.isFinite(point.latitude) &&
+        Number.isFinite(point.longitude)
+    )
+    .map((point) => [
+      point.latitude,
+      point.longitude,
+    ]);
 
   return (
     <div>
@@ -192,7 +70,7 @@ const GpsPractise = ({ position, gpsPoints = [] }) => {
           attribution="&copy; OpenStreetMap contributors"
         />
 
-        {/* OSRM road-matched route */}
+        {/* Live GPS route line */}
         {routePath.length > 1 && (
           <Polyline
             positions={routePath}
@@ -204,7 +82,7 @@ const GpsPractise = ({ position, gpsPoints = [] }) => {
           />
         )}
 
-        {/* Bus marker */}
+        {/* Live bus marker */}
         {position && (
           <SmoothMarker
             position={position}
@@ -212,6 +90,7 @@ const GpsPractise = ({ position, gpsPoints = [] }) => {
           />
         )}
 
+        {/* Automatically follow bus */}
         <ChangeMapView position={position} />
       </MapContainer>
     </div>
