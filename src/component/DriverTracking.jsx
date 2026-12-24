@@ -46,11 +46,12 @@ function DriverTracking() {
             // Step 5: Start GPS tracking
             watchGps.current = await Geolocation.watchPosition(
                 {
-                    enableHighAccuracy: true,
-                    timeout: 20000,
-                    maximumAge: 0,
-                    minimumUpdateInterval: 1000
-                },
+    enableHighAccuracy: true,
+    timeout: 15000,
+    maximumAge: 0,
+    interval:2000,
+    minimumUpdateInterval: 1000
+},
                 (location, gpsError) => {
 
                     if (gpsError) {
