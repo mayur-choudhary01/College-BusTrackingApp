@@ -76,12 +76,12 @@ const GpsPractise = ({ position, gpsPoints = [] }) => {
             positions={routePath}
             pathOptions={{
               color: "#16a34a",
-              weight: 6,
+              weight: 7,
               opacity: 0.9,
             }}
           />
         )}
-
+{console.log("Total route coordinates:", routePath.length)}
         {/* Live bus marker */}
         {position && (
           <SmoothMarker

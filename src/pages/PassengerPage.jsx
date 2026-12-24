@@ -4,26 +4,6 @@ import GpsPractise from "../component/GpsPractise";
 import socket from "../socket";
 import "./passengerPage.css";
 
-// Distance between two GPS coordinates in meters
-function getDistanceInMeters(point1, point2) {
-  const R = 6371000;
-
-  const toRad = (value) => (value * Math.PI) / 180;
-
-  const lat1 = toRad(point1.latitude);
-  const lat2 = toRad(point2.latitude);
-
-  const deltaLat = toRad(point2.latitude - point1.latitude);
-  const deltaLng = toRad(point2.longitude - point1.longitude);
-
-  const a =
-    Math.sin(deltaLat / 2) ** 2 +
-    Math.cos(lat1) *
-      Math.cos(lat2) *
-      Math.sin(deltaLng / 2) ** 2;
-
-  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
 
 function PassengerPage() {
   const [busLocation, setBusLocation] = useState(null);
@@ -48,100 +28,72 @@ function PassengerPage() {
       console.log("Passenger connected:", socket.id);
     };
 
-    const handleBusLocation = (data) => {
-      console.log("Passenger received:", data);
+   
+const handleBusLocation = (data) => {
+  console.log("Passenger received:", data);
 
-      if (
-        !Number.isFinite(data.latitude) ||
-        !Number.isFinite(data.longitude)
-      ) {
-        return;
-      }
+  if (
+    !Number.isFinite(data.latitude) ||
+    !Number.isFinite(data.longitude)
+  ) {
+    return;
+  }
 
-      // 1. Always update live GPS position
-      setPosition([data.latitude, data.longitude]);
-      setBusLocation(data);
-      setLastUpdatedAt(Date.now());
+  // Live marker ke liye raw GPS
+  setPosition([data.latitude, data.longitude]);
+  setBusLocation(data);
+  setLastUpdatedAt(Date.now());
 
-      // 2. Check GPS accuracy
-      const accuracy = data.accuracy;
+  const accuracy = data.accuracy;
 
-      if (
-        !Number.isFinite(accuracy) ||
-        accuracy > 25
-      ) {
-        console.log("GPS rejected: Poor accuracy", accuracy);
-        return;
-      }
+  if (!Number.isFinite(accuracy) || accuracy > 25) {
+    console.log("GPS rejected:", accuracy);
+    return;
+  }
 
-      const gpsPoint = {
-        latitude: data.latitude,
-        longitude: data.longitude,
-        accuracy,
-        timestamp: Number.isFinite(data.timestamp)
-          ? data.timestamp
-          : Date.now(),
-      };
+  const gpsPoint = {
+    latitude: data.latitude,
+    longitude: data.longitude,
+    accuracy,
+    timestamp: Number.isFinite(data.timestamp)
+      ? data.timestamp
+      : Date.now(),
+  };
 
-      const lastAccepted = lastAcceptedGpsRef.current;
+  const lastPoint = lastAcceptedGpsRef.current;
 
-      // 3. Accept the first GPS point
-      if (!lastAccepted) {
-        lastAcceptedGpsRef.current = gpsPoint;
+  // First GPS coordinate
+  if (!lastPoint) {
+    lastAcceptedGpsRef.current = gpsPoint;
+    setGpsPoints([gpsPoint]);
 
-        setGpsPoints([gpsPoint]);
+    console.log("First route point added:", gpsPoint);
+    return;
+  }
 
-        console.log("Starting GPS point accepted");
-        return;
-      }
+  const distance = getDistanceInMeters(
+    lastPoint,
+    gpsPoint
+  );
 
-      // 4. Calculate distance from last accepted point
-      const distance = getDistanceInMeters(
-        lastAccepted,
-        gpsPoint
-      );
+  console.log("GPS distance:", distance.toFixed(2), "meters");
 
-      console.log("Distance:", distance.toFixed(2), "meters");
+  // Small GPS fluctuations ignore
+  if (distance < 5) {
+    console.log("Small GPS movement ignored");
+    return;
+  }
 
-      // 5. Ignore very small GPS fluctuations
-      if (distance < 8) {
-        console.log("GPS drift ignored");
-        return;
-      }
+  // Accept new GPS coordinate
+  lastAcceptedGpsRef.current = gpsPoint;
 
-      // 6. Check movement confirmation
-      const pending = pendingGpsRef.current;
+  setGpsPoints((previous) => [
+    ...previous.slice(-99),
+    gpsPoint,
+  ]);
 
-      if (!pending) {
-        pendingGpsRef.current = gpsPoint;
-
-        console.log("Possible movement detected");
-        return;
-      }
-
-      const confirmationDistance = getDistanceInMeters(
-        pending,
-        gpsPoint
-      );
-
-      // 7. Confirm movement if consecutive points are nearby
-      if (confirmationDistance <= 30) {
-        lastAcceptedGpsRef.current = gpsPoint;
-        pendingGpsRef.current = null;
-
-        setGpsPoints((previous) => [
-          ...previous.slice(-99),
-          pending,
-          gpsPoint,
-        ]);
-
-        console.log("Actual movement confirmed");
-      } else {
-        pendingGpsRef.current = gpsPoint;
-
-        console.log("Movement confirmation restarted");
-      }
-    };
+  console.log("Route point added:", gpsPoint);
+};
 
     socket.on("connect", handleConnect);
     socket.on("bus-location", handleBusLocation);
