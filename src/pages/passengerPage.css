@@ -23,39 +23,150 @@
   overflow: hidden;
 }
 
+:root {
+  --rm-green: #0d3b2e;
+  --rm-cream: #fdf6e7;
+  --rm-gold: #dfb034;
+  --rm-gold-glow: rgba(223, 176, 52, 0.45);
+}
+
 /* ==========================================
-   SCREEN 1: WELCOME (DEEP GREEN + CREAM)
+   SCREEN 1: WELCOME (DEEP GREEN + CREAM + GOLD)
    ========================================== */
+.rm-app-shell {
+  width: 100%;
+  height: 100vh;
+  background: #09261e;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
 .rm-welcome {
   width: 100%;
   max-width: 480px;
   height: 100vh;
-  background: var(--rm-green);
+  background: radial-gradient(
+    circle at top,
+    #114f3e 0%,
+    var(--rm-green) 65%,
+    #072019 100%
+  );
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: 40px 26px 42px;
+  padding: 28px 24px 32px;
+  position: relative;
+  overflow: hidden;
 }
 
-.rm-logo-area {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+/* Top Live Badge with Pulsing Dot */
+.rm-top-badge {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
   align-items: center;
-  text-align: center;
+  gap: 8px;
+  background: rgba(13, 59, 46, 0.72);
+  border: 1px solid rgba(253, 246, 231, 0.18);
+  color: var(--rm-cream);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
 
-.rm-route-svg {
-  margin-bottom: 18px;
+.rm-pulse-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--rm-gold);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--rm-gold);
+  animation: rm-live-blink 1.6s ease-in-out infinite;
+}
+
+/* Animated Vector Map & Route Area */
+.rm-map-graphic-area {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0;
+}
+
+/* Subtle Map Grid Background */
+.rm-topo-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(253, 246, 231, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(253, 246, 231, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(circle at center, black 35%, transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 80%);
+  pointer-events: none;
+}
+
+.rm-route-canvas {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  max-height: 400px;
+  z-index: 1;
+  overflow: visible;
+}
+
+/* Marching Dotted Line Animation */
+.rm-animated-dash {
+  animation: rm-dash-flow 1.4s linear infinite;
+}
+
+/* Start Node Radar Pulse */
+.rm-radar-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rm-radar 2.2s ease-out infinite;
+}
+
+/* Destination Pin Glow & Pulse */
+.rm-pin-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rm-pin-glow 2s ease-out infinite;
+}
+
+.rm-dest-node {
+  filter: drop-shadow(0 0 12px rgba(253, 246, 231, 0.35));
+}
+
+/* Bus Moving smoothly along the exact S-Curve SVG path */
+.rm-bus-mover {
+  offset-path: path("M95 335 C95 255, 265 275, 245 185 C225 95, 105 145, 255 110");
+  offset-rotate: auto;
+  animation: rm-drive-bus 7s ease-in-out infinite;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+}
+/* Brand & Content Area */
+.rm-brand-container {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 22px;
 }
 
 .rm-brand-title {
   font-size: 42px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--rm-cream);
-  letter-spacing: -0.5px;
+  letter-spacing: -0.6px;
+  line-height: 1.1;
   margin-bottom: 6px;
 }
 
@@ -66,28 +177,151 @@
 .rm-brand-tagline {
   font-size: 16px;
   color: var(--rm-cream);
-  opacity: 0.92;
-  font-weight: 400;
+  opacity: 0.9;
+  margin-bottom: 14px;
+}
+
+.rm-features-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  color: rgba(253, 246, 231, 0.78);
+  font-weight: 500;
+}
+
+/* Bottom Button & Footer */
+.rm-footer-area {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  text-align: center;
 }
 
 .rm-start-btn {
   width: 100%;
   background: var(--rm-gold);
-  color: var(--rm-green);
+  color: #09261e;
   border: none;
   border-radius: 16px;
-  padding: 16px;
+  padding: 16px 20px;
   font-size: 17px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 10px 24px var(--rm-gold-glow);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.rm-start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(223, 176, 52, 0.55);
 }
 
 .rm-start-btn:active {
   transform: scale(0.98);
-  opacity: 0.92;
 }
 
+.rm-btn-arrow {
+  display: inline-block;
+  font-size: 19px;
+  transition: transform 0.2s ease;
+  animation: rm-arrow-nudge 1.5s ease-in-out infinite;
+}
+
+.rm-start-btn:hover .rm-btn-arrow {
+  transform: translateX(5px);
+}
+
+.rm-footer-text {
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: rgba(253, 246, 231, 0.6);
+  letter-spacing: 0.2px;
+}
+
+/* ==========================================
+   KEYFRAME ANIMATIONS
+   ========================================== */
+@keyframes rm-dash-flow {
+  from {
+    stroke-dashoffset: 26;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rm-drive-bus {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes rm-radar {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes rm-pin-glow {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes rm-live-blink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes rm-arrow-nudge {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+.rm-sparkle {
+  animation: rm-twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes rm-twinkle {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.25; }
+}
 /* ==========================================
    SCREEN 2: LIVE MAP SCREEN
    ========================================== */

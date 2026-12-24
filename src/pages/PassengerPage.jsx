@@ -53,49 +53,191 @@ function PassengerPage() {
   // ==========================================
   // SCREEN 1: RouteMitra Splash / Welcome
   // ==========================================
-  if (screen === "welcome") {
-    return (
-      <div className="rm-app-shell">
-        <div className="rm-welcome">
-          <div className="rm-logo-area">
-            {/* Dotted S-Curve Route Logo SVG */}
-            <svg
-              width="170"
-              height="140"
-              viewBox="0 0 170 140"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="rm-route-svg"
-            >
-              <path
-                d="M36 98 C36 40, 80 40, 88 72 C96 104, 134 98, 134 38"
-                stroke="#dfb034"
-                strokeWidth="7"
-                strokeLinecap="round"
-                strokeDasharray="1 16"
-              />
-              {/* Start Gold Circle */}
-              <circle cx="36" cy="98" r="18" fill="#dfb034" />
-              {/* End Cream Circle */}
-              <circle cx="134" cy="36" r="18" fill="#fdf6e7" />
-            </svg>
+ if (screen === "welcome") {
+  return (
+    <div className="rm-app-shell">
+      <div className="rm-welcome">
+        {/* Top Live Badge */}
+        <div className="rm-top-badge">
+          <span className="rm-pulse-dot"></span>
+          <span>LIVE COLLEGE BUS TRACKING</span>
+        </div>
 
-            <h1 className="rm-brand-title">
-              Route<span>Mitra</span>
-            </h1>
-            <p className="rm-brand-tagline">Raaste ka saathi</p>
+        {/* Animated Vector Map & Route Area */}
+        <div className="rm-map-graphic-area">
+          {/* Subtle Topographic & Grid Background lines */}
+          <div className="rm-topo-grid"></div>
+
+         <svg
+  viewBox="0 0 360 440"
+  className="rm-route-canvas"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  {/* --- 1. Background Topographic Lines & Secondary Roads --- */}
+  <g opacity="0.14" stroke="#a8cbbd" fill="none" strokeLinecap="round">
+    <path d="M-10 260 C70 240, 120 310, 175 280 C230 250, 290 310, 380 270" strokeWidth="1.5" />
+    <path d="M-10 80 C60 110, 90 40, 160 65 C220 85, 280 20, 370 50" strokeWidth="1.5" />
+    {/* Faded cross roads */}
+    <path d="M180 -10 C175 100, 140 160, 155 240 C170 320, 120 380, 140 460" strokeWidth="10" strokeOpacity="0.45" />
+    <path d="M-10 190 C80 185, 130 220, 210 200 C290 180, 330 210, 380 195" strokeWidth="8" strokeOpacity="0.45" />
+    <path d="M270 -10 C250 70, 290 130, 260 220 C240 280, 300 350, 320 450" strokeWidth="6" strokeOpacity="0.35" />
+  </g>
+
+  {/* --- 2. Subtle Compass (Top Right) --- */}
+  <g transform="translate(318, 42)" opacity="0.22" stroke="#fdf6e7" fill="none">
+    <circle r="18" strokeWidth="1" />
+    <path d="M0 -22 L4 -4 L22 0 L4 4 L0 22 L-4 4 L-22 0 L-4 -4 Z" fill="#fdf6e7" fillOpacity="0.2" strokeWidth="1" />
+  </g>
+
+  {/* --- 3. Decorative Dot Grids --- */}
+  <g fill="#dfb034" opacity="0.22">
+    {/* Top left grid */}
+    <circle cx="34" cy="52" r="1.8" /><circle cx="46" cy="52" r="1.8" /><circle cx="58" cy="52" r="1.8" />
+    <circle cx="34" cy="64" r="1.8" /><circle cx="46" cy="64" r="1.8" /><circle cx="58" cy="64" r="1.8" />
+    <circle cx="34" cy="76" r="1.8" /><circle cx="46" cy="76" r="1.8" /><circle cx="58" cy="76" r="1.8" />
+    {/* Bottom right grid */}
+    <circle cx="290" cy="336" r="2" /><circle cx="304" cy="336" r="2" /><circle cx="318" cy="336" r="2" />
+    <circle cx="290" cy="350" r="2" /><circle cx="304" cy="350" r="2" /><circle cx="318" cy="350" r="2" />
+    <circle cx="290" cy="364" r="2" /><circle cx="304" cy="364" r="2" /><circle cx="318" cy="364" r="2" />
+  </g>
+
+  {/* --- 4. Main Dark Road Bed + Glowing Dotted Route --- */}
+  <path
+    d="M95 335 C95 255, 265 275, 245 185 C225 95, 105 145, 255 110"
+    fill="none"
+    stroke="#08241c"
+    strokeWidth="20"
+    strokeLinecap="round"
+  />
+  <path
+    d="M95 335 C95 255, 265 275, 245 185 C225 95, 105 145, 255 110"
+    fill="none"
+    stroke="#dfb034"
+    strokeWidth="4.5"
+    strokeLinecap="round"
+    strokeDasharray="2 13"
+    className="rm-animated-dash"
+  />
+
+  {/* --- 5. Trees (Left & Right side of road) --- */}
+  {/* Tree Pair near Destination */}
+  <g transform="translate(215, 132)">
+    <line x1="0" y1="0" x2="0" y2="12" stroke="#08241c" strokeWidth="2.5" />
+    <ellipse cx="0" cy="-4" rx="7" ry="10" fill="#dfb034" />
+  </g>
+  <g transform="translate(198, 140)" opacity="0.55">
+    <line x1="0" y1="0" x2="0" y2="10" stroke="#08241c" strokeWidth="2" />
+    <circle cx="0" cy="-3" r="6" fill="#2b6b57" />
+  </g>
+
+  {/* Tree Pair near Bottom Curve */}
+  <g transform="translate(242, 268)">
+    <line x1="0" y1="0" x2="0" y2="13" stroke="#08241c" strokeWidth="2.5" />
+    <ellipse cx="0" cy="-5" rx="7.5" ry="11" fill="#dfb034" />
+  </g>
+  <g transform="translate(226, 276)" opacity="0.6">
+    <line x1="0" y1="0" x2="0" y2="10" stroke="#08241c" strokeWidth="2" />
+    <circle cx="0" cy="-3" r="6.5" fill="#2b6b57" />
+  </g>
+
+  {/* --- 6. Road Turn Sign Board (Left) --- */}
+  <g transform="translate(76, 175)">
+    <line x1="0" y1="10" x2="0" y2="28" stroke="#8aa89c" strokeWidth="2.5" />
+    <rect x="-8" y="-8" width="16" height="16" rx="2" fill="#dfb034" transform="rotate(45)" />
+    <path d="M-2 3 L-2 -2 Q-2 -4 1 -4 L3 -4" stroke="#0d3b2e" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+  </g>
+
+  {/* --- 7. Small Map Pins --- */}
+  {/* Grey Pin (Left) */}
+  <g transform="translate(52, 212)" opacity="0.55">
+    <path d="M0 -14 C-6 -14 -8 -8 0 0 C8 -8 6 -14 0 -14 Z" fill="#8aa89c" />
+    <circle cx="0" cy="-8" r="2.5" fill="#0d3b2e" />
+  </g>
+  {/* Gold Pin (Top center) */}
+  <g transform="translate(178, 128)">
+    <path d="M0 -16 C-7 -16 -9 -9 0 0 C9 -9 7 -16 0 -16 Z" fill="#dfb034" />
+    <circle cx="0" cy="-9" r="3" fill="#0d3b2e" />
+  </g>
+
+  {/* --- 8. Twinkling Sparkle Stars --- */}
+  <g className="rm-sparkle" fill="#fdf6e7">
+    <path d="M108 110 L110 117 L117 119 L110 121 L108 128 L106 121 L99 119 L106 117 Z" />
+    <path d="M282 246 L283.5 251 L288 252.5 L283.5 254 L282 259 L280.5 254 L276 252.5 L280.5 251 Z" />
+    <path d="M132 330 L133.5 334.5 L138 336 L133.5 337.5 L132 342 L130.5 337.5 L126 336 L130.5 334.5 Z" fill="#dfb034" />
+  </g>
+
+  {/* --- 9. Starting Point Node --- */}
+  <g transform="translate(95, 335)" className="rm-start-node">
+    <circle r="22" fill="none" stroke="#dfb034" strokeWidth="2" className="rm-radar-pulse" />
+    <circle r="14" fill="rgba(223, 176, 52, 0.25)" />
+    <circle r="8" fill="#dfb034" stroke="#fdf6e7" strokeWidth="3" />
+  </g>
+
+  {/* --- 10. Animated College Bus --- */}
+  <g className="rm-bus-mover">
+    <g transform="translate(-14, -10)">
+      <rect x="0" y="2" width="28" height="15" rx="3" fill="#dfb034" stroke="#0a2e22" strokeWidth="1.5" />
+      <rect x="2" y="4" width="6" height="5" rx="1" fill="#0a2e22" />
+      <rect x="10" y="4" width="4" height="5" rx="1" fill="#0a2e22" />
+      <rect x="16" y="4" width="4" height="5" rx="1" fill="#0a2e22" />
+      <rect x="22" y="4" width="4" height="5" rx="1" fill="#0a2e22" />
+      <circle cx="6" cy="18" r="3.5" fill="#111" />
+      <circle cx="22" cy="18" r="3.5" fill="#111" />
+      <circle cx="26" cy="10" r="1.5" fill="#fff" />
+      <path d="M28 8 L40 3 L40 17 L28 12 Z" fill="rgba(253, 246, 231, 0.4)" />
+    </g>
+  </g>
+
+  {/* --- 11. Destination College Pin --- */}
+  <g transform="translate(255, 105)" className="rm-dest-node">
+    <circle r="26" fill="none" stroke="#fdf6e7" strokeWidth="1.5" className="rm-pin-pulse" />
+    <path
+      d="M0 -34 C-15 -34 -19 -19 0 2 C19 -19 15 -34 0 -34 Z"
+      fill="#fdf6e7"
+      stroke="#dfb034"
+      strokeWidth="2.5"
+    />
+    <g transform="translate(-8, -25) scale(0.75)" fill="#0d3b2e">
+      <path d="M10 0 L20 6 L20 20 L0 20 L0 6 Z" />
+      <rect x="4" y="8" width="4" height="5" fill="#fdf6e7" />
+      <rect x="12" y="8" width="4" height="5" fill="#fdf6e7" />
+      <polygon points="10,0 2,4 18,4" fill="#dfb034" />
+      <rect x="8" y="15" width="4" height="5" fill="#dfb034" />
+    </g>
+  </g>
+</svg>
+
+        </div>
+
+        {/* Brand & Content Area */}
+        <div className="rm-brand-container">
+          <h1 className="rm-brand-title">
+            Route<span>Mitra</span>
+          </h1>
+          <p className="rm-brand-tagline">Raaste ka saathi</p>
+
+          <div className="rm-features-row">
+            <span>• Live GPS Tracking</span>
+            <span>• ETA Alerts</span>
+            <span>• Driver Contact</span>
           </div>
+        </div>
 
-          <button
-            className="rm-start-btn"
-            onClick={() => setScreen("map")}
-          >
-            Chalo, shuru karein
+        {/* Bottom Button & Footer */}
+        <div className="rm-footer-area">
+          <button className="rm-start-btn" onClick={() => setScreen("map")}>
+            <span>Chalo, shuru karein</span>
+            <span className="rm-btn-arrow">→</span>
           </button>
+          <p className="rm-footer-text">
+            Safe Journey • College Transportation System
+          </p>
         </div>
       </div>
-    );
-  }
+    </div>
+  );
+}
+
 
   // ==========================================
   // SCREEN 2: RouteMitra Live Map Screen
