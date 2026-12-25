@@ -110,7 +110,8 @@ function ChangeMapView({ position }) {
   return null;
 }
 
-const GpsPractise = ({ position, gpsPoints = [] }) => {
+const GpsPractise = ({ position, gpsPoints = [],onRouteLoaded,
+ }) => {
   const [fixedRoute, setFixedRoute] = useState([]);
   const [directRoute, setDirectRoute] = useState([]);
   const [routeStatus, setRouteStatus] = useState("Loading route...");
@@ -147,15 +148,20 @@ const GpsPractise = ({ position, gpsPoints = [] }) => {
           ]);
 
         if (cancelled) return;
+setFixedRoute(mainRoute);
+setDirectRoute(shortcutRoute);
 
-        setFixedRoute(mainRoute);
-        setDirectRoute(shortcutRoute);
-        setRouteStatus("Bus 205 route loaded successfully");
+// OSRM route PassengerPage ko bhi bhejo
+onRouteLoaded?.(mainRoute);
+
+setRouteStatus("Bus 205 route loaded successfully");
       } catch (error) {
         console.error("Bus 205 OSRM error:", error);
 
         if (!cancelled) {
           setRouteStatus("Unable to load Bus 205 route");
+            onRouteLoaded?.([]);
+
         }
       }
     }

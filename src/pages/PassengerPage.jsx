@@ -24,7 +24,7 @@ function getDistanceInMeters(point1, point2) {
 function PassengerPage() {
   const [busLocation, setBusLocation] = useState(null);
   const [position, setPosition] = useState(null);
-
+  const [fixedRoute, setFixedRoute] = useState([]);
   const [screen, setScreen] = useState("welcome");
   const [searchRoute, setSearchRoute] = useState("Route 12B");
   const [alertOn, setAlertOn] = useState(true);
@@ -34,7 +34,11 @@ function PassengerPage() {
   const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
   const [isSheetExpanded, setIsSheetExpanded] = useState(false);
   const [showBusInfo, setShowBusInfo] = useState(false);
-
+// Temporary values - actual calculation next step mein
+const etaMinutes = null;
+const stopsRemaining = null;
+const nextStopName = "Calculating...";
+const progressPercent = 0;
   // Only accepted GPS points are used for drawing the route
   const [gpsPoints, setGpsPoints] = useState([]);
 
@@ -504,11 +508,13 @@ function PassengerPage() {
       <div className="rm-map-screen">
         {/* Untouched GpsPractise Map Component */}
         <div className="rm-map-container">
-          <GpsPractise
-            position={position}
-            gpsPoints={gpsPoints}
-            recenterSignal={recenterSignal}
-          />{" "}
+         <GpsPractise
+  position={position}
+  gpsPoints={gpsPoints}
+  recenterSignal={recenterSignal}
+  onRouteLoaded={setFixedRoute}
+/>
+{" "}
         </div>
 
         {/* Floating Top Search Pill */}
@@ -642,61 +648,90 @@ function PassengerPage() {
           </a>
         </div>
 
-        <div className={`rm-bottom-sheet ${isSheetExpanded ? "expanded" : ""}`}>
-          {/* Sliding Handle */}
-          <div
-            className="rm-sheet-handle-area"
-            onClick={() => setIsSheetExpanded((prev) => !prev)}
-          >
-            <div className="rm-sheet-handle"></div>
-          </div>
+        
+<div className={`rm-bottom-sheet ${isSheetExpanded ? "expanded" : ""}`}>
+  {/* Sliding Handle */}
+  <div
+    className="rm-sheet-handle-area"
+    onClick={() => setIsSheetExpanded((prev) => !prev)}
+  >
+    <div className="rm-sheet-handle"></div>
+  </div>
 
-          <div className="rm-eta-row">
-            <div className="rm-eta-left">
-              <h2>8 min</h2>
-              <p>aapke stop tak</p>
-            </div>
-            <div className="rm-eta-right">
-              <strong>2 stop door</strong>
-              <p>Agla: LIG Square</p>
-            </div>
-          </div>
+  {/* Live ETA and Next Stop */}
+  <div className="rm-eta-row">
+    <div className="rm-eta-left">
+      <h2>
+        {busLocation ? `${etaMinutes ?? "--"} min` : "-- min"}
+      </h2>
+      <p>Aapke stop tak</p>
+    </div>
 
-          <div className="rm-progress-track">
-            <div className="rm-progress-fill" style={{ width: "65%" }}></div>
-          </div>
+    <div className="rm-eta-right">
+      <strong>
+        {busLocation ? `${stopsRemaining ?? "--"} stop door` : "Waiting"}
+      </strong>
+      <p>
+        Agla: {nextStopName ?? "Location ka intezar"}
+      </p>
+    </div>
+  </div>
 
-          <div className="rm-progress-labels">
-            <span>Depot</span>
-            <span>Aapka stop</span>
-            <span>Campus</span>
-          </div>
+  {/* Live Route Progress */}
+  <div className="rm-progress-track">
+    <div
+      className="rm-progress-fill"
+      style={{
+        width: `${progressPercent ?? 0}%`,
+        transition: "width 0.5s ease",
+      }}
+    ></div>
+  </div>
 
-          <div className="rm-alert-box" onClick={() => setAlertOn(!alertOn)}>
-            <span className="rm-alert-text">🔔 5 min pehle batao</span>
-            <div className={`rm-toggle ${alertOn ? "on" : ""}`}>
-              <div className="rm-toggle-knob"></div>
-            </div>
-          </div>
+  <div className="rm-progress-labels">
+    <span>Depot</span>
+    <span>Aapka stop</span>
+    <span>Campus</span>
+  </div>
 
-          <div className="rm-actions-grid">
-            <a href="tel:+919876543210" className="rm-action-btn">
-              Call
-            </a>
-            <button
-              className="rm-action-btn"
-              onClick={() => setShowStops(true)}
-            >
-              Route
-            </button>
-            <button
-              className={`rm-action-btn ${skipToday ? "active-skip" : ""}`}
-              onClick={() => setSkipToday(!skipToday)}
-            >
-              {skipToday ? "Marked ✓" : "SOS"}
-            </button>
-          </div>
-        </div>
+  {/* Arrival Alert */}
+  <div
+    className="rm-alert-box"
+    onClick={() => setAlertOn((prev) => !prev)}
+  >
+    <span className="rm-alert-text">
+      🔔 5 min pehle batao
+    </span>
+
+    <div className={`rm-toggle ${alertOn ? "on" : ""}`}>
+      <div className="rm-toggle-knob"></div>
+    </div>
+  </div>
+
+  {/* Passenger Actions */}
+  <div className="rm-actions-grid">
+    <a href="tel:+919876543210" className="rm-action-btn">
+      Call
+    </a>
+
+    <button
+      className="rm-action-btn"
+      onClick={() => setShowStops(true)}
+    >
+      Route
+    </button>
+
+    <button
+      className="rm-action-btn"
+      onClick={() => {
+        window.location.href = "tel:112";
+      }}
+    >
+      SOS
+    </button>
+  </div>
+</div>
+
 
         {/* All Stops Drawer Overlay */}
         {showStops && (
