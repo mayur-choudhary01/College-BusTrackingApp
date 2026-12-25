@@ -47,68 +47,78 @@ function PassengerPage() {
     };
 
     const handleBusLocation = (data) => {
-      console.log("Passenger received:", data);
+  console.log("Passenger received:", data);
 
-      if (!Number.isFinite(data.latitude) || !Number.isFinite(data.longitude)) {
-        return;
-      }
+  if (
+    !Number.isFinite(data.latitude) ||
+    !Number.isFinite(data.longitude)
+  ) {
+    return;
+  }
 
-      // Live marker ke liye raw GPS
-      setPosition([data.latitude, data.longitude]);
-      setBusLocation(data);
-      setLastUpdatedAt(Date.now());
+  // Live marker ke liye raw GPS
+  setPosition([data.latitude, data.longitude]);
+  setBusLocation(data);
+  setLastUpdatedAt(Date.now());
 
-      const accuracy = data.accuracy;
+  const accuracy = data.accuracy;
 
-      if (!Number.isFinite(accuracy) || accuracy > 25) {
-        console.log("GPS rejected:", accuracy);
-        return;
-      }
+  if (!Number.isFinite(accuracy) || accuracy > 25) {
+    console.log("GPS rejected:", accuracy);
+    return;
+  }
 
-      const gpsPoint = {
-        latitude: data.latitude,
-        longitude: data.longitude,
-        accuracy,
-        timestamp: Number.isFinite(data.timestamp)
-          ? data.timestamp
-          : Date.now(),
-      };
+  const gpsPoint = {
+    latitude: data.latitude,
+    longitude: data.longitude,
+    accuracy,
+    timestamp: Number.isFinite(data.timestamp)
+      ? data.timestamp
+      : Date.now(),
+  };
 
-      const lastPoint = lastAcceptedGpsRef.current;
+  const lastPoint = lastAcceptedGpsRef.current;
 
-      // First GPS coordinate
-      if (!lastPoint) {
-        lastAcceptedGpsRef.current = gpsPoint;
-        setGpsPoints([gpsPoint]);
+  // First GPS coordinate
+  if (!lastPoint) {
+    lastAcceptedGpsRef.current = gpsPoint;
+    setGpsPoints([gpsPoint]);
 
-        console.log("First route point added:", gpsPoint);
-        return;
-      }
+    console.log("First route point added:", gpsPoint);
+    return;
+  }
 
-      const distance = getDistanceInMeters(lastPoint, gpsPoint);
+  // Calculate distance from last accepted point
+  const distance = getDistanceInMeters(lastPoint, gpsPoint);
 
-      console.log("GPS distance:", distance.toFixed(2), "meters");
+  console.log("GPS distance:", distance.toFixed(2), "meters");
 
-      // GPS accuracy ke according minimum movement threshold
-      const movementThreshold = Math.max(
-        10,
-        Math.min(18, ((lastAccepted.accuracy + gpsPoint.accuracy) / 2) * 0.75),
-      );
+  // GPS accuracy ke according minimum movement threshold
+  const movementThreshold = Math.max(
+    10,
+    Math.min(
+      18,
+      ((lastPoint.accuracy + gpsPoint.accuracy) / 2) * 0.75
+    )
+  );
 
-      console.log("GPS distance:", distance.toFixed(2));
-      console.log("Movement threshold:", movementThreshold.toFixed(2));
+  console.log("Movement threshold:", movementThreshold.toFixed(2));
 
-      if (distance < movementThreshold) {
-        console.log("GPS drift ignored");
-        return;
-      }
-      // Accept new GPS coordinate
-      lastAcceptedGpsRef.current = gpsPoint;
+  if (distance < movementThreshold) {
+    console.log("GPS drift ignored");
+    return;
+  }
 
-      setGpsPoints((previous) => [...previous.slice(-99), gpsPoint]);
+  // Accept new GPS coordinate
+  lastAcceptedGpsRef.current = gpsPoint;
 
-      console.log("Route point added:", gpsPoint);
-    };
+  setGpsPoints((previous) => [
+    ...previous.slice(-99),
+    gpsPoint,
+  ]);
+
+  console.log("Route point added:", gpsPoint);
+};
 
     socket.on("connect", handleConnect);
     socket.on("bus-location", handleBusLocation);
