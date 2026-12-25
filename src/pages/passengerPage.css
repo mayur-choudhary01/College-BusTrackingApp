@@ -419,10 +419,44 @@
   left: 0;
   right: 0;
   z-index: 1000;
+
   background: var(--rm-cream);
   border-radius: 26px 26px 0 0;
-  padding: 22px 20px 24px;
+  padding: 8px 20px 24px;
+
   box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.14);
+
+  height: auto;
+  max-height: 65%;
+  overflow-y: auto;
+
+  transition: height 0.35s ease, max-height 0.35s ease;
+}
+/* Expanded State */
+.rm-bottom-sheet.expanded {
+  height: 65%;
+  max-height: 65%;
+}
+/* Sliding Handle */
+.rm-sheet-handle-area {
+  width: 100%;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.rm-sheet-handle {
+  width: 42px;
+  height: 5px;
+  background: #b8b5aa;
+  border-radius: 999px;
+  transition: background 0.2s ease;
+}
+
+.rm-sheet-handle-area:active .rm-sheet-handle {
+  background: var(--rm-green);
 }
 
 .rm-eta-row {
@@ -635,30 +669,86 @@
 
 /* 
  */
- .rm-map-container {
-  overflow: visible !important;
+
+/* Information Icon */
+.rm-info-btn {
+  border: none;
+  background: transparent;
+  color: var(--rm-green);
+  font-size: 23px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
 }
 
-.live-bus-info {
-  display: block !important;
-  position: relative;
-  z-index: 10;
-  width: calc(100% - 30px);
-  box-sizing: border-box;
-  background: #ffffff;
-  color: #222222;
-  padding: 16px;
-  margin: 15px auto;
-  border-radius: 16px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+/* Popup Position */
+.rm-bus-popup {
+  position: absolute;
+  top: 70px;
+  left: 16px;
+  right: 16px;
+  z-index: 1500;
 }
 
-.bus-info-header {
+/* Popup Card */
+.rm-bus-popup-card {
+  background: var(--rm-cream);
+  color: var(--rm-green);
+  border-radius: 18px;
+  padding: 17px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(15, 63, 47, 0.12);
+
+  animation: rm-popup-open 0.2s ease-out;
+}
+
+.rm-popup-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 12px;
 }
 
-.live-bus-info p {
-  margin: 10px 0;
+.rm-popup-header h3 {
+  font-size: 16px;
+  font-weight: 700;
 }
+
+.rm-popup-header button {
+  border: none;
+  background: transparent;
+  color: var(--rm-green);
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.rm-popup-status {
+  margin-bottom: 12px;
+}
+
+.rm-bus-popup-card p {
+  font-size: 12px;
+  margin: 9px 0;
+  color: var(--rm-muted);
+  overflow-wrap: anywhere;
+}
+
+.rm-bus-popup-card p strong {
+  color: var(--rm-green);
+}
+
+@keyframes rm-popup-open {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+

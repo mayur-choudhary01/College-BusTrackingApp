@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from "react";
 import GpsPractise from "../component/GpsPractise";
 import socket from "../socket";
@@ -17,9 +16,7 @@ function getDistanceInMeters(point1, point2) {
 
   const a =
     Math.sin(deltaLat / 2) ** 2 +
-    Math.cos(lat1) *
-      Math.cos(lat2) *
-      Math.sin(deltaLng / 2) ** 2;
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLng / 2) ** 2;
 
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
@@ -35,6 +32,8 @@ function PassengerPage() {
   const [skipToday, setSkipToday] = useState(false);
   const [recenterSignal, setRecenterSignal] = useState(0);
   const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
+  const [isSheetExpanded, setIsSheetExpanded] = useState(false);
+  const [showBusInfo, setShowBusInfo] = useState(false);
 
   // Only accepted GPS points are used for drawing the route
   const [gpsPoints, setGpsPoints] = useState([]);
@@ -47,72 +46,69 @@ function PassengerPage() {
       console.log("Passenger connected:", socket.id);
     };
 
-   
-const handleBusLocation = (data) => {
-  console.log("Passenger received:", data);
+    const handleBusLocation = (data) => {
+      console.log("Passenger received:", data);
 
-  if (
-    !Number.isFinite(data.latitude) ||
-    !Number.isFinite(data.longitude)
-  ) {
-    return;
-  }
+      if (!Number.isFinite(data.latitude) || !Number.isFinite(data.longitude)) {
+        return;
+      }
 
-  // Live marker ke liye raw GPS
-  setPosition([data.latitude, data.longitude]);
-  setBusLocation(data);
-  setLastUpdatedAt(Date.now());
+      // Live marker ke liye raw GPS
+      setPosition([data.latitude, data.longitude]);
+      setBusLocation(data);
+      setLastUpdatedAt(Date.now());
 
-  const accuracy = data.accuracy;
+      const accuracy = data.accuracy;
 
-  if (!Number.isFinite(accuracy) || accuracy > 25) {
-    console.log("GPS rejected:", accuracy);
-    return;
-  }
+      if (!Number.isFinite(accuracy) || accuracy > 25) {
+        console.log("GPS rejected:", accuracy);
+        return;
+      }
 
-  const gpsPoint = {
-    latitude: data.latitude,
-    longitude: data.longitude,
-    accuracy,
-    timestamp: Number.isFinite(data.timestamp)
-      ? data.timestamp
-      : Date.now(),
-  };
+      const gpsPoint = {
+        latitude: data.latitude,
+        longitude: data.longitude,
+        accuracy,
+        timestamp: Number.isFinite(data.timestamp)
+          ? data.timestamp
+          : Date.now(),
+      };
 
-  const lastPoint = lastAcceptedGpsRef.current;
+      const lastPoint = lastAcceptedGpsRef.current;
 
-  // First GPS coordinate
-  if (!lastPoint) {
-    lastAcceptedGpsRef.current = gpsPoint;
-    setGpsPoints([gpsPoint]);
+      // First GPS coordinate
+      if (!lastPoint) {
+        lastAcceptedGpsRef.current = gpsPoint;
+        setGpsPoints([gpsPoint]);
 
-    console.log("First route point added:", gpsPoint);
-    return;
-  }
+        console.log("First route point added:", gpsPoint);
+        return;
+      }
 
-  const distance = getDistanceInMeters(
-    lastPoint,
-    gpsPoint
-  );
+      const distance = getDistanceInMeters(lastPoint, gpsPoint);
 
-  console.log("GPS distance:", distance.toFixed(2), "meters");
+      console.log("GPS distance:", distance.toFixed(2), "meters");
 
-  // Small GPS fluctuations ignore
-  if (distance < 5) {
-    console.log("Small GPS movement ignored");
-    return;
-  }
+      // GPS accuracy ke according minimum movement threshold
+      const movementThreshold = Math.max(
+        10,
+        Math.min(18, ((lastAccepted.accuracy + gpsPoint.accuracy) / 2) * 0.75),
+      );
 
-  // Accept new GPS coordinate
-  lastAcceptedGpsRef.current = gpsPoint;
+      console.log("GPS distance:", distance.toFixed(2));
+      console.log("Movement threshold:", movementThreshold.toFixed(2));
 
-  setGpsPoints((previous) => [
-    ...previous.slice(-99),
-    gpsPoint,
-  ]);
+      if (distance < movementThreshold) {
+        console.log("GPS drift ignored");
+        return;
+      }
+      // Accept new GPS coordinate
+      lastAcceptedGpsRef.current = gpsPoint;
 
-  console.log("Route point added:", gpsPoint);
-};
+      setGpsPoints((previous) => [...previous.slice(-99), gpsPoint]);
+
+      console.log("Route point added:", gpsPoint);
+    };
 
     socket.on("connect", handleConnect);
     socket.on("bus-location", handleBusLocation);
@@ -145,7 +141,6 @@ const handleBusLocation = (data) => {
   };
 
   // Yahan se apna existing return (...) aur complete UI same rakho.
-
 
   // ==========================================
   // SCREEN 1: RouteMitra Splash / Welcome
@@ -500,49 +495,10 @@ const handleBusLocation = (data) => {
         {/* Untouched GpsPractise Map Component */}
         <div className="rm-map-container">
           <GpsPractise
-  position={position}
-  gpsPoints={gpsPoints}
-  recenterSignal={recenterSignal}
-/>{" "}
-          <div className="live-bus-info">
-  <div className="bus-info-header">
-    <h3>Bus Information</h3>
-
-    <span className={busLocation ? "live-status" : "waiting-status"}>
-      {busLocation ? "LIVE" : "WAITING"}
-    </span>
-  </div>
-
-  {busLocation ? (
-    <>
-      <p>
-        <strong>Latitude:</strong>{" "}
-        {busLocation.latitude?.toFixed(6)}
-      </p>
-
-      <p>
-        <strong>Longitude:</strong>{" "}
-        {busLocation.longitude?.toFixed(6)}
-      </p>
-
-      <p>
-        <strong>GPS Accuracy:</strong>{" "}
-        {busLocation.accuracy != null
-          ? `${Math.round(busLocation.accuracy)} meters`
-          : "Not available"}
-      </p>
-
-      <p>
-        <strong>Last Updated:</strong>{" "}
-        {lastUpdatedAt
-          ? new Date(lastUpdatedAt).toLocaleTimeString()
-          : "Waiting..."}
-      </p>
-    </>
-  ) : (
-    <p>Waiting for bus location...</p>
-  )}
-</div>
+            position={position}
+            gpsPoints={gpsPoints}
+            recenterSignal={recenterSignal}
+          />{" "}
         </div>
 
         {/* Floating Top Search Pill */}
@@ -557,7 +513,67 @@ const handleBusLocation = (data) => {
           <span className={`rm-live-badge ${busLocation ? "live" : ""}`}>
             ● {busLocation ? "Live" : "Waiting"}
           </span>
+          <button
+            className="rm-info-btn"
+            title="Bus Information"
+            onClick={() => setShowBusInfo((prev) => !prev)}
+          >
+            ⓘ
+          </button>
         </div>
+
+        {showBusInfo && (
+          <div className="rm-bus-popup" onClick={() => setShowBusInfo(false)}>
+            <div
+              className="rm-bus-popup-card"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="rm-popup-header">
+                <h3>Bus Information</h3>
+
+                <button onClick={() => setShowBusInfo(false)}>✕</button>
+              </div>
+
+              <div className="rm-popup-status">
+                <span
+                  className={busLocation ? "live-status" : "waiting-status"}
+                >
+                  {busLocation ? "● LIVE" : "● WAITING"}
+                </span>
+              </div>
+
+              {busLocation ? (
+                <>
+                  <p>
+                    <strong>Latitude:</strong>{" "}
+                    {busLocation.latitude?.toFixed(6)}
+                  </p>
+
+                  <p>
+                    <strong>Longitude:</strong>{" "}
+                    {busLocation.longitude?.toFixed(6)}
+                  </p>
+
+                  <p>
+                    <strong>GPS Accuracy:</strong>{" "}
+                    {busLocation.accuracy != null
+                      ? `${Math.round(busLocation.accuracy)} meters`
+                      : "Not available"}
+                  </p>
+
+                  <p>
+                    <strong>Last Updated:</strong>{" "}
+                    {lastUpdatedAt
+                      ? new Date(lastUpdatedAt).toLocaleTimeString()
+                      : "Waiting..."}
+                  </p>
+                </>
+              ) : (
+                <p>Waiting for bus location...</p>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Right Side Floating Action Buttons */}
         <div className="rm-side-actions">
@@ -616,8 +632,15 @@ const handleBusLocation = (data) => {
           </a>
         </div>
 
-        {/* Bottom Cream Sheet */}
-        <div className="rm-bottom-sheet">
+        <div className={`rm-bottom-sheet ${isSheetExpanded ? "expanded" : ""}`}>
+          {/* Sliding Handle */}
+          <div
+            className="rm-sheet-handle-area"
+            onClick={() => setIsSheetExpanded((prev) => !prev)}
+          >
+            <div className="rm-sheet-handle"></div>
+          </div>
+
           <div className="rm-eta-row">
             <div className="rm-eta-left">
               <h2>8 min</h2>
@@ -629,17 +652,16 @@ const handleBusLocation = (data) => {
             </div>
           </div>
 
-          {/* Gold Progress Bar */}
           <div className="rm-progress-track">
             <div className="rm-progress-fill" style={{ width: "65%" }}></div>
           </div>
+
           <div className="rm-progress-labels">
             <span>Depot</span>
             <span>Aapka stop</span>
             <span>Campus</span>
           </div>
 
-          {/* Alert Toggle Row */}
           <div className="rm-alert-box" onClick={() => setAlertOn(!alertOn)}>
             <span className="rm-alert-text">🔔 5 min pehle batao</span>
             <div className={`rm-toggle ${alertOn ? "on" : ""}`}>
@@ -647,7 +669,6 @@ const handleBusLocation = (data) => {
             </div>
           </div>
 
-          {/* 3 Dark Green Action Buttons */}
           <div className="rm-actions-grid">
             <a href="tel:+919876543210" className="rm-action-btn">
               Call
