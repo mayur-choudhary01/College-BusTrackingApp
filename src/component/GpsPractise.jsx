@@ -1,16 +1,23 @@
 
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import {
+  bus205Stops,
+  bus205RoutePoints,
+} from "../data/bus205Stops"; 
+import { useEffect, useState } from "react";
 
-import { useEffect } from "react";
 import {
   MapContainer,
   TileLayer,
   useMap,
   Polyline,
+  Marker,
+  Popup,
 } from "react-leaflet";
 
 import SmoothMarker from "./SmoothMarker";
+
 
 delete L.Icon.Default.prototype._getIconUrl;
 
@@ -23,7 +30,74 @@ L.Icon.Default.mergeOptions({
     "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
 });
 
-// Map ko bus ki current location par follow karwana
+// Numbered stop markers
+const createStopIcon = (number) =>
+  L.divIcon({
+    className: "bus-stop-icon",
+    html: `
+      <div style="
+        background:#2563eb;
+        color:white;
+        width:30px;
+        height:30px;
+        border-radius:50%;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-weight:bold;
+        border:3px solid white;
+        box-shadow:0 2px 7px #555;
+      ">${number}</div>
+    `,
+    iconSize: [36, 36],
+    iconAnchor: [18, 18],
+  });
+
+// OSRM road route
+async function getOSRMRoute(stops) {
+  const coordinates = stops
+    .map((stop) => `${stop.lng},${stop.lat}`)
+    .join(";");
+
+  const url =
+    `https://router.project-osrm.org/route/v1/driving/${coordinates}` +
+    "?overview=full&geometries=geojson";
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`OSRM HTTP error: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (data.code !== "Ok" || !data.routes?.length) {
+    throw new Error(data.message || "OSRM route not found");
+  }
+
+  // OSRM: [longitude, latitude]
+  // Leaflet: [latitude, longitude]
+  return data.routes[0].geometry.coordinates.map(
+    ([lng, lat]) => [lat, lng]
+  );
+}
+
+// Fit complete fixed route on map
+function FitRouteBounds({ route }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (route.length > 1) {
+      map.fitBounds(route, {
+        padding: [40, 40],
+      });
+    }
+  }, [route, map]);
+
+  return null;
+}
+
+// Follow live bus
 function ChangeMapView({ position }) {
   const map = useMap();
 
@@ -37,9 +111,11 @@ function ChangeMapView({ position }) {
 }
 
 const GpsPractise = ({ position, gpsPoints = [] }) => {
-  const defaultPosition = [22.7196, 75.8577];
+  const [fixedRoute, setFixedRoute] = useState([]);
+  const [directRoute, setDirectRoute] = useState([]);
+  const [routeStatus, setRouteStatus] = useState("Loading route...");
 
-  // GPS coordinates ko Leaflet format [latitude, longitude] mein convert karo
+  // Existing GPS trail
   const routePath = gpsPoints
     .filter(
       (point) =>
@@ -51,13 +127,58 @@ const GpsPractise = ({ position, gpsPoints = [] }) => {
       point.longitude,
     ]);
 
+  // Load main route and direct route
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadRoutes() {
+      try {
+        setRouteStatus("Loading Bus 205 route...");
+
+        const [mainRoute, shortcutRoute] =
+          await Promise.all([
+            getOSRMRoute(bus205RoutePoints),
+
+            // Stop 1 to Stop 9 (Bapat Chouraha)
+            getOSRMRoute([
+              bus205Stops[0],
+              bus205Stops[8],
+            ]),
+          ]);
+
+        if (cancelled) return;
+
+        setFixedRoute(mainRoute);
+        setDirectRoute(shortcutRoute);
+        setRouteStatus("Bus 205 route loaded successfully");
+      } catch (error) {
+        console.error("Bus 205 OSRM error:", error);
+
+        if (!cancelled) {
+          setRouteStatus("Unable to load Bus 205 route");
+        }
+      }
+    }
+
+    loadRoutes();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div>
-      <h3>Driver Current Location</h3>
+      <h3>Bus 205 - Live Tracking</h3>
+
+      <p>{routeStatus}</p>
 
       <MapContainer
-        center={defaultPosition}
-        zoom={15}
+        center={[
+          bus205Stops[0].lat,
+          bus205Stops[0].lng,
+        ]}
+        zoom={14}
         style={{
           height: "550px",
           width: "100%",
@@ -70,7 +191,47 @@ const GpsPractise = ({ position, gpsPoints = [] }) => {
           attribution="&copy; OpenStreetMap contributors"
         />
 
-        {/* Live GPS route line */}
+        {/* Main Bus 205 road route */}
+        {fixedRoute.length > 1 && (
+          <Polyline
+            positions={fixedRoute}
+            pathOptions={{
+              color: "#2563eb",
+              weight: 6,
+              opacity: 0.9,
+            }}
+          />
+        )}
+
+        {/* Direct connection: 1 to 9 */}
+        {directRoute.length > 1 && (
+          <Polyline
+            positions={directRoute}
+            pathOptions={{
+              color: "#f59e0b",
+              weight: 5,
+              opacity: 0.9,
+              dashArray: "10 10",
+            }}
+          />
+        )}
+
+        {/* All 11 bus stops */}
+        {bus205Stops.map((stop) => (
+          <Marker
+            key={stop.id}
+            position={[stop.lat, stop.lng]}
+            icon={createStopIcon(stop.id)}
+          >
+            <Popup>
+              <strong>
+                Stop {stop.id}: {stop.name}
+              </strong>
+            </Popup>
+          </Marker>
+        ))}
+
+        {/* Existing live GPS trail */}
         {routePath.length > 1 && (
           <Polyline
             positions={routePath}
@@ -81,8 +242,8 @@ const GpsPractise = ({ position, gpsPoints = [] }) => {
             }}
           />
         )}
-{console.log("Total route coordinates:", routePath.length)}
-        {/* Live bus marker */}
+
+        {/* Existing live bus marker */}
         {position && (
           <SmoothMarker
             position={position}
@@ -90,7 +251,10 @@ const GpsPractise = ({ position, gpsPoints = [] }) => {
           />
         )}
 
-        {/* Automatically follow bus */}
+        {/* Fit complete fixed route */}
+        <FitRouteBounds route={fixedRoute} />
+
+        {/* Follow live bus */}
         <ChangeMapView position={position} />
       </MapContainer>
     </div>
