@@ -59,7 +59,7 @@ const GpsPractise = ({ position, gpsPoints = [] }) => {
         center={defaultPosition}
         zoom={15}
         style={{
-          height: "500px",
+          height: "550px",
           width: "100%",
           borderRadius: "30px",
           border: "2px solid white",
