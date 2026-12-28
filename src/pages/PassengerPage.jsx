@@ -23,6 +23,7 @@ function getDistanceInMeters(point1, point2) {
 }
 
 function PassengerPage() {
+    const navigate = useNavigate();
   const [busLocation, setBusLocation] = useState(null);
   const [position, setPosition] = useState(null);
   const [fixedRoute, setFixedRoute] = useState([]);
@@ -800,5 +801,4 @@ const [stopStatuses, setStopStatuses] = useState(
     </div>
   );
 }
-const navigate = useNavigate();
 export default PassengerPage;
