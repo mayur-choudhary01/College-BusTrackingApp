@@ -26,7 +26,14 @@ function PassengerPage() {
     const navigate = useNavigate();
      const [searchParams] = useSearchParams();
 
-  
+   const studentSetup = JSON.parse(
+    localStorage.getItem("studentSetup") || "null"
+  );
+
+const [screen, setScreen] = useState(
+    searchParams.get("tracking") === "true" ? "map" : "welcome"
+  );
+
   const [busLocation, setBusLocation] = useState(null);
   const [position, setPosition] = useState(null);
   const [fixedRoute, setFixedRoute] = useState([]);
@@ -42,9 +49,7 @@ function PassengerPage() {
 const [stopStatuses, setStopStatuses] = useState(
   bus205Stops.map(() => "pending")
 );
-const [screen, setScreen] = useState(
-    searchParams.get("tracking") === "true" ? "map" : "welcome"
-  );
+
   // Temporary values - actual calculation next step mein
   const etaMinutes = null;
   const stopsRemaining = null;
@@ -65,7 +70,7 @@ const [screen, setScreen] = useState(
     const handleBusLocation = (data) => {
       console.log("Passenger received:", data);
 
-      console.log("Passenger received:", data);
+      
 
       // 1. Coordinates validation
       if (!Number.isFinite(data.latitude) || !Number.isFinite(data.longitude)) {
