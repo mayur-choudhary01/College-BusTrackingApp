@@ -116,10 +116,10 @@ const progressPercent = 0;
   // Accept new GPS coordinate
   lastAcceptedGpsRef.current = gpsPoint;
 
-  setGpsPoints((previous) => [
-    ...previous.slice(-99),
-    gpsPoint,
-  ]);
+ setGpsPoints((previous) => [
+  ...previous,
+  gpsPoint,
+]);
 
   console.log("Route point added:", gpsPoint);
 };

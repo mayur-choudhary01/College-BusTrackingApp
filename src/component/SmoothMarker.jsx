@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Marker, Popup } from "react-leaflet";
 
-function SmoothMarker({ position, routePath = [] }) {
+function SmoothMarker({ position }) {
   const [markerPosition, setMarkerPosition] = useState(position);
 
   const currentPosition = useRef(position);
@@ -17,17 +17,16 @@ function SmoothMarker({ position, routePath = [] }) {
       return;
     }
 
-    const start = currentPosition.current || position;
-    const end = position;
-
-    // Previous animation cancel karo
     if (animationRef.current) {
       cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
     }
 
-    let startTime = null;
+    const start = [...currentPosition.current];
+    const end = [...position];
 
-    const duration = 1500;
+    let startTime = null;
+    const duration = 1000;
 
     function animate(time) {
       if (startTime === null) {
@@ -39,15 +38,9 @@ function SmoothMarker({ position, routePath = [] }) {
         1
       );
 
-      // Smooth ease-in-out movement
-      const easedProgress =
-        progress < 0.5
-          ? 2 * progress * progress
-          : 1 - Math.pow(-2 * progress + 2, 2) / 2;
-
       const newPosition = [
-        start[0] + (end[0] - start[0]) * easedProgress,
-        start[1] + (end[1] - start[1]) * easedProgress,
+        start[0] + (end[0] - start[0]) * progress,
+        start[1] + (end[1] - start[1]) * progress,
       ];
 
       currentPosition.current = newPosition;
@@ -68,6 +61,7 @@ function SmoothMarker({ position, routePath = [] }) {
     return () => {
       if (animationRef.current) {
         cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
       }
     };
   }, [position]);
