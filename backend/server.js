@@ -1,53 +1,206 @@
+
 import express from "express";
 import { Server } from "socket.io";
 import http from "http";
 import cors from "cors";
+import bus205Stops from "./data/bus205Stops.js";
+
 const app = express();
 
-// CORS = Cross-Origin Resource Sharing
-// CORS ek browser security mechanism hai jo decide karta hai ki ek origin se chalne
-//  wali website ko doosre origin ke server
-//   se response access karne ki permission hai ya nahi.
-
-//  socket.ic connection code 12 to 31 line
 const allowedOrigins = [
   "http://localhost:5173",
   "https://localhost",
   "https://college-bus-tracking-app-two.vercel.app",
   "https://college-bus-tracking-iivbp2f7t-mayur-431e.vercel.app",
-  "https://college-bus-tracking-app-git-main-mayur-431e.vercel.app/"
+  "https://college-bus-tracking-app-git-main-mayur-431e.vercel.app",
 ];
+
 const corsOptions = {
-    origin: allowedOrigins,
-    methods: ["GET", "POST"],
+  origin: allowedOrigins,
+  methods: ["GET", "POST"],
 };
 
 app.use(cors(corsOptions));
+app.use(express.json());
 
 const server = http.createServer(app);
 
 const io = new Server(server, {
-    cors: corsOptions,
+  cors: corsOptions,
 });
 
-io.on("connection", (socket) => {
-  console.log("user connected", socket.id);
+// -----------------------------------
+// BUS ROUTE CONFIGURATION
+// -----------------------------------
 
-  socket.on("bus-location", (data) => {
-    console.log("received bus location:", data);
-    io.emit('bus-location',data)
-  });
-  socket.on("disconnect", () => {
-    console.log("user disconnected", socket.id);
-  });
-});
-//   sockect.io
+// Temporary mapping based on your current GPS logs:
+// busId 101 -> Bus 205 official stops.
+// Later this mapping will come from MongoDB.
 
-app.use(express.json());
-app.post("/location", (req, res) => {
-  const { busId, latitude, longitude, accuracy, timestamp } = req.body;
+const busRoutes = {
+  101: {
+    routeId: "205",
+    stops: bus205Stops,
+  },
+};
 
-  // Validate location data
+// Each bus has its own independent tracking state.
+const busTrackingStates = new Map();
+
+// -----------------------------------
+// DISTANCE CALCULATION
+// -----------------------------------
+
+function getDistanceInMeters(point1, point2) {
+  const R = 6371000;
+
+  const toRad = (value) => (value * Math.PI) / 180;
+
+  const lat1 = toRad(point1.latitude);
+  const lat2 = toRad(point2.latitude);
+
+  const deltaLat = toRad(point2.latitude - point1.latitude);
+  const deltaLng = toRad(point2.longitude - point1.longitude);
+
+  const a =
+    Math.sin(deltaLat / 2) ** 2 +
+    Math.cos(lat1) *
+      Math.cos(lat2) *
+      Math.sin(deltaLng / 2) ** 2;
+
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// -----------------------------------
+// GET OR CREATE BUS TRACKING STATE
+// -----------------------------------
+
+function getBusTrackingState(busId) {
+  if (!busTrackingStates.has(busId)) {
+    busTrackingStates.set(busId, {
+      currentStopIndex: 0,
+      phase: "upcoming",
+      nearStopCount: 0,
+      lastTimestamp: null,
+    });
+  }
+
+  return busTrackingStates.get(busId);
+}
+
+// -----------------------------------
+// LIVE STOP DETECTION ENGINE
+// -----------------------------------
+
+function detectBusStop(locationData) {
+  const { busId, latitude, longitude, accuracy } = locationData;
+
+  const route = busRoutes[busId];
+
+  // Ignore buses without configured routes.
+  if (!route) return;
+
+  // Ignore inaccurate GPS for stop detection.
+  if (!Number.isFinite(accuracy) || accuracy > 25) {
+    return;
+  }
+
+  const state = getBusTrackingState(busId);
+
+  const currentStop = route.stops[state.currentStopIndex];
+
+  // All official stops completed.
+  if (!currentStop) return;
+
+  const distance = getDistanceInMeters(
+    {
+      latitude,
+      longitude,
+    },
+    {
+      latitude: currentStop.lat,
+      longitude: currentStop.lng,
+    }
+  );
+
+  console.log(
+    `Bus ${busId} | ${currentStop.name} | Distance: ${distance.toFixed(1)}m`
+  );
+
+  // -----------------------------------
+  // UPCOMING -> REACHED
+  // -----------------------------------
+
+  if (state.phase === "upcoming") {
+    if (distance <= 40) {
+      state.nearStopCount += 1;
+    } else {
+      state.nearStopCount = 0;
+    }
+
+    // Two consecutive accurate readings.
+    if (state.nearStopCount >= 2) {
+      state.phase = "reached";
+
+      const eventData = {
+        busId,
+        routeId: route.routeId,
+        stopId: currentStop.id,
+        stopName: currentStop.name,
+        stopIndex: state.currentStopIndex,
+        status: "reached",
+        distance: Number(distance.toFixed(1)),
+        timestamp: Date.now(),
+      };
+
+      console.log("STOP REACHED:", currentStop.name);
+
+      io.emit("stop-reached", eventData);
+    }
+  }
+
+  // -----------------------------------
+  // REACHED -> CROSSED
+  // -----------------------------------
+
+  else if (state.phase === "reached" && distance >= 60) {
+    const eventData = {
+      busId,
+      routeId: route.routeId,
+      stopId: currentStop.id,
+      stopName: currentStop.name,
+      stopIndex: state.currentStopIndex,
+      status: "crossed",
+      distance: Number(distance.toFixed(1)),
+      timestamp: Date.now(),
+    };
+
+    console.log("STOP CROSSED:", currentStop.name);
+
+    io.emit("stop-crossed", eventData);
+
+    // Move to next official stop.
+    state.currentStopIndex += 1;
+    state.phase = "upcoming";
+    state.nearStopCount = 0;
+
+    const nextStop = route.stops[state.currentStopIndex];
+
+    if (nextStop) {
+      console.log("NEXT STOP:", nextStop.name);
+    } else {
+      console.log("ALL ROUTE STOPS COMPLETED:", busId);
+    }
+  }
+}
+
+// -----------------------------------
+// COMMON LOCATION PROCESSOR
+// -----------------------------------
+
+function processBusLocation(data) {
+  const { busId, latitude, longitude, accuracy, timestamp } = data;
+
   if (
     !Number.isFinite(latitude) ||
     !Number.isFinite(longitude) ||
@@ -56,59 +209,83 @@ app.post("/location", (req, res) => {
     longitude < -180 ||
     longitude > 180
   ) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid location data"
-    });
+    console.log("Invalid GPS location received");
+    return;
   }
 
   const locationData = {
-    busId: busId || 101,
+    busId: busId ?? 101,
     latitude,
     longitude,
     accuracy: accuracy ?? null,
-    timestamp: timestamp || Date.now()
+    timestamp: timestamp ?? Date.now(),
   };
 
-  console.log("Native GPS received:", locationData);
-
-  // Send location to all connected passengers
+  // Send live GPS to passenger apps.
   io.emit("bus-location", locationData);
+
+  // Stop detection runs on the backend.
+  const route = busRoutes[locationData.busId];
+
+  if (route) {
+    const state = getBusTrackingState(locationData.busId);
+
+    // Prevent the same GPS reading from being processed twice.
+    if (
+      state.lastTimestamp !== null &&
+      locationData.timestamp <= state.lastTimestamp
+    ) {
+      return;
+    }
+
+    state.lastTimestamp = locationData.timestamp;
+
+    detectBusStop(locationData);
+  }
+}
+
+// -----------------------------------
+// SOCKET.IO CONNECTION
+// -----------------------------------
+
+io.on("connection", (socket) => {
+  console.log("User connected:", socket.id);
+
+  socket.on("bus-location", (data) => {
+    console.log("Socket GPS received:", data);
+    processBusLocation(data);
+  });
+
+  socket.on("disconnect", () => {
+    console.log("User disconnected:", socket.id);
+  });
+});
+
+// -----------------------------------
+// NATIVE ANDROID GPS API
+// -----------------------------------
+
+app.post("/location", (req, res) => {
+  processBusLocation(req.body);
 
   res.status(200).json({
     success: true,
-    message: "Location received successfully"
+    message: "Location processed",
   });
+});
+
+// -----------------------------------
+// HOME ROUTE
+// -----------------------------------
+
+app.get("/", (req, res) => {
+  res.send("RouteMitra Backend Working");
 });
 
 console.log("Running file:", import.meta.url);
 
-// Route parameter
-app.get("/", (req, res) => {
-  console.log("Home route called");
-  res.send("HOME WORKING");
-});
-
-// app.get('/about', (req, res) => {
-//     console.log("About route called");
-//     res.send("ABOUT WORKING");
-// });
-
-// app.get('/student/:id',(req,res)=>{
-//     res.send(`student id is ${req.params.id}`)
-// })
-
-// query  paramenter
-// app.get('/bus/:id/Driver/:name',(req,res)=>{
-//     res.send(`bus  is ${req.params.id}driver${req.params.name}`)
-// })
-
-// app.get('/bus',(req,res)=>{
-//     res.send(`bus id ${req.query.number} driver name is${req.query.name}`)
-// })
-
 const PORT = process.env.PORT || 5000;
 
 server.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
