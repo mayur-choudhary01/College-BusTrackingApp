@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import GpsPractise from "../component/GpsPractise";
 import socket from "../socket";
 import "./passengerPage.css";
+import { useNavigate } from "react-router-dom";
 import { bus205Stops } from "../data/bus205Stops";
 function getDistanceInMeters(point1, point2) {
   const R = 6371000;
@@ -520,8 +521,10 @@ const [stopStatuses, setStopStatuses] = useState(
 
           {/* Bottom Button & Footer */}
           <div className="rm-footer-area">
-            <button className="rm-start-btn" onClick={() => setScreen("map")}>
-              <span>Start Tracking</span>
+<button
+  className="rm-start-btn"
+  onClick={() => navigate("/setup")}
+>              <span>Start Tracking</span>
               <span className="rm-btn-arrow">→</span>
             </button>
             <p className="rm-footer-text">
@@ -797,5 +800,5 @@ const [stopStatuses, setStopStatuses] = useState(
     </div>
   );
 }
-
+const navigate = useNavigate();
 export default PassengerPage;
