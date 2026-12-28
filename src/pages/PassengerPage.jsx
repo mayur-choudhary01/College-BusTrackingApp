@@ -62,81 +62,20 @@ function PassengerPage() {
 
     const handleBusLocation = (data) => {
       console.log("Passenger received:", data);
-      // Live stop detection
-      if (accuracy <= 25) {
-        const currentIndex = currentStopIndexRef.current;
 
-        if (currentIndex < bus205Stops.length) {
-          const currentStop = bus205Stops[currentIndex];
+      console.log("Passenger received:", data);
 
-          const distanceFromStop = getDistanceInMeters(
-            {
-              latitude: data.latitude,
-              longitude: data.longitude,
-            },
-            {
-              latitude: currentStop.lat,
-              longitude: currentStop.lng,
-            },
-          );
-
-          console.log(
-            `Distance from ${currentStop.name}:`,
-            distanceFromStop.toFixed(1),
-            "meters",
-          );
-
-          // Bus stop ke paas pahunchi
-          if (stopPhaseRef.current === "upcoming") {
-            if (distanceFromStop <= 40) {
-              nearStopCountRef.current += 1;
-            } else {
-              nearStopCountRef.current = 0;
-            }
-
-            // Two consecutive readings confirm arrival
-            if (nearStopCountRef.current >= 2) {
-              stopPhaseRef.current = "reached";
-
-              setStopStatuses((previous) =>
-                previous.map((status, index) =>
-                  index === currentIndex ? "active" : status,
-                ),
-              );
-
-              console.log("STOP REACHED:", currentStop.name);
-            }
-          }
-
-          // Bus stop cross kar chuki hai
-          else if (
-            stopPhaseRef.current === "reached" &&
-            distanceFromStop >= 60
-          ) {
-            setStopStatuses((previous) =>
-              previous.map((status, index) =>
-                index === currentIndex ? "done" : status,
-              ),
-            );
-
-            console.log("STOP PASSED:", currentStop.name);
-
-            currentStopIndexRef.current += 1;
-            stopPhaseRef.current = "upcoming";
-            nearStopCountRef.current = 0;
-          }
-        }
-      }
-
+      // 1. Coordinates validation
       if (!Number.isFinite(data.latitude) || !Number.isFinite(data.longitude)) {
         return;
       }
 
-      // Live marker ke liye raw GPS
+      // 2. Live marker ke liye raw GPS
       setPosition([data.latitude, data.longitude]);
       setBusLocation(data);
       setLastUpdatedAt(Date.now());
 
+      // 3. GPS accuracy validation
       const accuracy = data.accuracy;
 
       if (!Number.isFinite(accuracy) || accuracy > 25) {
@@ -144,6 +83,66 @@ function PassengerPage() {
         return;
       }
 
+      // 4. Live stop detection
+      const currentIndex = currentStopIndexRef.current;
+
+      if (currentIndex < bus205Stops.length) {
+        const currentStop = bus205Stops[currentIndex];
+
+        const distanceFromStop = getDistanceInMeters(
+          {
+            latitude: data.latitude,
+            longitude: data.longitude,
+          },
+          {
+            latitude: currentStop.lat,
+            longitude: currentStop.lng,
+          },
+        );
+
+        console.log(
+          `Distance from ${currentStop.name}:`,
+          distanceFromStop.toFixed(1),
+          "meters",
+        );
+
+        if (stopPhaseRef.current === "upcoming") {
+          if (distanceFromStop <= 40) {
+            nearStopCountRef.current += 1;
+          } else {
+            nearStopCountRef.current = 0;
+          }
+
+          if (nearStopCountRef.current >= 2) {
+            stopPhaseRef.current = "reached";
+
+            setStopStatuses((previous) =>
+              previous.map((status, index) =>
+                index === currentIndex ? "active" : status,
+              ),
+            );
+
+            console.log("STOP REACHED:", currentStop.name);
+          }
+        } else if (
+          stopPhaseRef.current === "reached" &&
+          distanceFromStop >= 60
+        ) {
+          setStopStatuses((previous) =>
+            previous.map((status, index) =>
+              index === currentIndex ? "done" : status,
+            ),
+          );
+
+          console.log("STOP PASSED:", currentStop.name);
+
+          currentStopIndexRef.current += 1;
+          stopPhaseRef.current = "upcoming";
+          nearStopCountRef.current = 0;
+        }
+      }
+
+      // 5. GPS point creation
       const gpsPoint = {
         latitude: data.latitude,
         longitude: data.longitude,
