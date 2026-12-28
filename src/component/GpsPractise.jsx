@@ -100,17 +100,20 @@ function FitRouteBounds({ route }) {
 
 // Follow live bus
 // Follow live bus and detect manual map movement
-function ChangeMapView({ position, isFollowing, setIsFollowing }) {
+function ChangeMapView({
+  position,
+  recenterSignal,
+  isFollowing,
+  setIsFollowing,
+}) {
   const map = useMap();
 
-  // Passenger manually drags map -> pause follow
   useMapEvents({
     dragstart: () => {
       setIsFollowing(false);
     },
   });
 
-  // Bus moves -> follow bus
   useEffect(() => {
     if (position && isFollowing) {
       map.panTo(position, {
@@ -120,9 +123,19 @@ function ChangeMapView({ position, isFollowing, setIsFollowing }) {
     }
   }, [position, isFollowing, map]);
 
+  useEffect(() => {
+    if (position && recenterSignal > 0) {
+      setIsFollowing(true);
+      map.panTo(position, {
+        animate: true,
+        duration: 0.5,
+      });
+    }
+  }, [recenterSignal]);
+
   return null;
 }
-const GpsPractise = ({ position, gpsPoints = [],onRouteLoaded,
+const GpsPractise = ({ position, gpsPoints = [],onRouteLoaded,  recenterSignal,
  }) => {
   const [fixedRoute, setFixedRoute] = useState([]);
   const [directRoute, setDirectRoute] = useState([]);
@@ -190,31 +203,9 @@ setRouteStatus("Bus 205 route loaded successfully");
       <h3>Bus 205 - Live Tracking</h3>
 
       <p>{routeStatus}</p>
-<div style={{ position: "relative" }}>
 
-  {position && (
-    <button
-      onClick={() => {
-        setIsFollowing(true);
-      }}
-      style={{
-  position: "absolute",
-  top: "75px",
-  right: "15px",
-  zIndex: 1000,
-  padding: "10px 16px",
-  border: "none",
-  borderRadius: "10px",
-  background: isFollowing ? "#2563eb" : "white",
-  color: isFollowing ? "white" : "#2563eb",
-  fontWeight: "bold",
-  cursor: "pointer",
-  boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
-}}
-    >
-      {isFollowing ? "Following Bus" : "Recenter Bus"}
-    </button>
-  )},
+     
+
   
       <MapContainer
         center={[
@@ -298,14 +289,15 @@ setRouteStatus("Bus 205 route loaded successfully");
         <FitRouteBounds route={fixedRoute} />
 
         {/* Follow live bus */}
-        <ChangeMapView
+       <ChangeMapView
   position={position}
+  recenterSignal={recenterSignal}
   isFollowing={isFollowing}
   setIsFollowing={setIsFollowing}
 />
       </MapContainer>
     </div>
-    </div>
+ 
   );
 };
 
