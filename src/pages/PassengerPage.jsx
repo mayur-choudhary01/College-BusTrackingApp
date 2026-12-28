@@ -35,15 +35,7 @@ function PassengerPage() {
   const [isSheetExpanded, setIsSheetExpanded] = useState(false);
   const [showBusInfo, setShowBusInfo] = useState(false);
 
-  // Stop tracking state aur refs
-  // Live bus stop tracking
-  const [stopStatuses, setStopStatuses] = useState(
-    bus205Stops.map(() => "pending"),
-  );
 
-  const currentStopIndexRef = useRef(0);
-  const stopPhaseRef = useRef("upcoming");
-  const nearStopCountRef = useRef(0);
   // Temporary values - actual calculation next step mein
   const etaMinutes = null;
   const stopsRemaining = null;
@@ -83,64 +75,7 @@ function PassengerPage() {
         return;
       }
 
-      // 4. Live stop detection
-      const currentIndex = currentStopIndexRef.current;
-
-      if (currentIndex < bus205Stops.length) {
-        const currentStop = bus205Stops[currentIndex];
-
-        const distanceFromStop = getDistanceInMeters(
-          {
-            latitude: data.latitude,
-            longitude: data.longitude,
-          },
-          {
-            latitude: currentStop.lat,
-            longitude: currentStop.lng,
-          },
-        );
-
-        console.log(
-          `Distance from ${currentStop.name}:`,
-          distanceFromStop.toFixed(1),
-          "meters",
-        );
-
-        if (stopPhaseRef.current === "upcoming") {
-          if (distanceFromStop <= 40) {
-            nearStopCountRef.current += 1;
-          } else {
-            nearStopCountRef.current = 0;
-          }
-
-          if (nearStopCountRef.current >= 2) {
-            stopPhaseRef.current = "reached";
-
-            setStopStatuses((previous) =>
-              previous.map((status, index) =>
-                index === currentIndex ? "active" : status,
-              ),
-            );
-
-            console.log("STOP REACHED:", currentStop.name);
-          }
-        } else if (
-          stopPhaseRef.current === "reached" &&
-          distanceFromStop >= 60
-        ) {
-          setStopStatuses((previous) =>
-            previous.map((status, index) =>
-              index === currentIndex ? "done" : status,
-            ),
-          );
-
-          console.log("STOP PASSED:", currentStop.name);
-
-          currentStopIndexRef.current += 1;
-          stopPhaseRef.current = "upcoming";
-          nearStopCountRef.current = 0;
-        }
-      }
+     
 
       // 5. GPS point creation
       const gpsPoint = {
