@@ -198,19 +198,19 @@ setRouteStatus("Bus 205 route loaded successfully");
         setIsFollowing(true);
       }}
       style={{
-        position: "absolute",
-        bottom: "25px",
-        right: "15px",
-        zIndex: 1000,
-        padding: "10px 16px",
-        border: "none",
-        borderRadius: "10px",
-        background: isFollowing ? "#2563eb" : "white",
-        color: isFollowing ? "white" : "#2563eb",
-        fontWeight: "bold",
-        cursor: "pointer",
-        boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
-      }}
+  position: "absolute",
+  top: "75px",
+  right: "15px",
+  zIndex: 1000,
+  padding: "10px 16px",
+  border: "none",
+  borderRadius: "10px",
+  background: isFollowing ? "#2563eb" : "white",
+  color: isFollowing ? "white" : "#2563eb",
+  fontWeight: "bold",
+  cursor: "pointer",
+  boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
+}}
     >
       {isFollowing ? "Following Bus" : "Recenter Bus"}
     </button>
