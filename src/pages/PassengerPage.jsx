@@ -49,6 +49,7 @@ const [stopStatuses, setStopStatuses] = useState(
   const lastAcceptedGpsRef = useRef(null);
   const pendingGpsRef = useRef(null);
 
+
   useEffect(() => {
     const handleConnect = () => {
       console.log("Passenger connected:", socket.id);
@@ -152,6 +153,39 @@ const [stopStatuses, setStopStatuses] = useState(
       alert("Location link copy ho gaya!");
     }
   };
+  useEffect(() => {
+  const handleStopReached = (event) => {
+    if (event.busId !== 101) return;
+
+    console.log("Stop reached:", event);
+
+    setStopStatuses((prev) =>
+      prev.map((status, index) =>
+        index === event.stopIndex ? "active" : status
+      )
+    );
+  };
+
+  const handleStopCrossed = (event) => {
+    if (event.busId !== 101) return;
+
+    console.log("Stop crossed:", event);
+
+    setStopStatuses((prev) =>
+      prev.map((status, index) =>
+        index === event.stopIndex ? "done" : status
+      )
+    );
+  };
+
+  socket.on("stop-reached", handleStopReached);
+  socket.on("stop-crossed", handleStopCrossed);
+
+  return () => {
+    socket.off("stop-reached", handleStopReached);
+    socket.off("stop-crossed", handleStopCrossed);
+  };
+}, []);
 
   // Yahan se apna existing return (...) aur complete UI same rakho.
 
