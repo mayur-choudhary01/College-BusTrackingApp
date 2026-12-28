@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { bus205Stops } from "../data/bus205Stops";
-import "./setupPage.css";
+import "./SetupPage.css";
 
 function SetupPage() {
   const navigate = useNavigate();
