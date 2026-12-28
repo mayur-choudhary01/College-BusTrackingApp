@@ -34,7 +34,9 @@ function PassengerPage() {
   const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
   const [isSheetExpanded, setIsSheetExpanded] = useState(false);
   const [showBusInfo, setShowBusInfo] = useState(false);
-
+const [stopStatuses, setStopStatuses] = useState(
+  bus205Stops.map(() => "pending")
+);
 
   // Temporary values - actual calculation next step mein
   const etaMinutes = null;
