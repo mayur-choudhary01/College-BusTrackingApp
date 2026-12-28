@@ -3,7 +3,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { bus205Stops } from "../data/bus205Stops";
 import "./SetupPage.css";
+localStorage.setItem("studentSetup", JSON.stringify(studentSetup));
 
+navigate("/passenger?tracking=true");
 function SetupPage() {
   const navigate = useNavigate();
 

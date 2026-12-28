@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import GpsPractise from "../component/GpsPractise";
 import socket from "../socket";
 import "./passengerPage.css";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { bus205Stops } from "../data/bus205Stops";
 function getDistanceInMeters(point1, point2) {
   const R = 6371000;
@@ -24,10 +24,13 @@ function getDistanceInMeters(point1, point2) {
 
 function PassengerPage() {
     const navigate = useNavigate();
+     const [searchParams] = useSearchParams();
+
+  
   const [busLocation, setBusLocation] = useState(null);
   const [position, setPosition] = useState(null);
   const [fixedRoute, setFixedRoute] = useState([]);
-  const [screen, setScreen] = useState("welcome");
+
   const [searchRoute, setSearchRoute] = useState("Route 12B");
   const [alertOn, setAlertOn] = useState(true);
   const [showStops, setShowStops] = useState(false);
@@ -39,7 +42,9 @@ function PassengerPage() {
 const [stopStatuses, setStopStatuses] = useState(
   bus205Stops.map(() => "pending")
 );
-
+const [screen, setScreen] = useState(
+    searchParams.get("tracking") === "true" ? "map" : "welcome"
+  );
   // Temporary values - actual calculation next step mein
   const etaMinutes = null;
   const stopsRemaining = null;
