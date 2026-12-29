@@ -151,18 +151,16 @@ function PassengerPage() {
       stop.name === studentSetup?.boardingStop,
   );
 
-  // Current next stop: first active stop, otherwise first pending stop
-  const nextStopIndex = stopStatuses.findIndex((status) => status === "active");
+ // Find the last stop crossed by the bus
+const lastCrossedStopIndex = stopStatuses.lastIndexOf("done");
 
-  const upcomingStopIndex =
-    nextStopIndex !== -1
-      ? nextStopIndex
-      : stopStatuses.findIndex((status) => status === "pending");
+// Next stop is the stop after the last crossed stop
+const nextStopIndex = lastCrossedStopIndex + 1;
 
-  const nextStopName =
-    upcomingStopIndex !== -1
-      ? bus205Stops[upcomingStopIndex].name
-      : "No upcoming stops";
+const nextStopName =
+  nextStopIndex < bus205Stops.length
+    ? bus205Stops[nextStopIndex].name
+    : "No upcoming stops";
 
   // Stops remaining until student's boarding stop
   const stopsRemaining =
