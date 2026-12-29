@@ -21,6 +21,95 @@ function getDistanceInMeters(point1, point2) {
 
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
+// Find nearest point in the OSRM road route
+function findNearestRouteIndex(position, route) {
+  if (!position || !route?.length) return -1;
+
+  let nearestIndex = -1;
+  let minDistance = Infinity;
+
+  route.forEach(([lat, lng], index) => {
+    const distance = getDistanceInMeters(
+      {
+        latitude: position.latitude ?? position[0],
+        longitude: position.longitude ?? position[1],
+      },
+      {
+        latitude: lat,
+        longitude: lng,
+      }
+    );
+
+    if (distance < minDistance) {
+      minDistance = distance;
+      nearestIndex = index;
+    }
+  });
+
+  return nearestIndex;
+}
+
+// Distance along OSRM route between two route indexes
+function getRouteDistance(route, startIndex, endIndex) {
+  if (
+    !route?.length ||
+    startIndex < 0 ||
+    endIndex < 0
+  ) {
+    return null;
+  }
+
+  const start = Math.min(startIndex, endIndex);
+  const end = Math.max(startIndex, endIndex);
+
+  let distance = 0;
+
+  for (let i = start; i < end; i++) {
+    distance += getDistanceInMeters(
+      {
+        latitude: route[i][0],
+        longitude: route[i][1],
+      },
+      {
+        latitude: route[i + 1][0],
+        longitude: route[i + 1][1],
+      }
+    );
+  }
+
+  return distance;
+}
+
+// Calculate average speed from recent accepted GPS points
+function calculateBusSpeed(points) {
+  if (!points || points.length < 2) return null;
+
+  const recentPoints = points.slice(-6);
+  let totalDistance = 0;
+  let totalTime = 0;
+
+  for (let i = 1; i < recentPoints.length; i++) {
+    const previous = recentPoints[i - 1];
+    const current = recentPoints[i];
+
+    const timeDifference =
+      (current.timestamp - previous.timestamp) / 1000;
+
+    if (timeDifference <= 0 || timeDifference > 120) continue;
+
+    totalDistance += getDistanceInMeters(previous, current);
+    totalTime += timeDifference;
+  }
+
+  if (totalTime === 0) return null;
+
+  const speedKmh = (totalDistance / totalTime) * 3.6;
+
+  // Ignore unrealistic GPS speed spikes
+  if (!Number.isFinite(speedKmh) || speedKmh > 100) return null;
+
+  return speedKmh;
+}
 
 function PassengerPage() {
     const navigate = useNavigate();
@@ -51,10 +140,96 @@ const [stopStatuses, setStopStatuses] = useState(
 );
 
   // Temporary values - actual calculation next step mein
-  const etaMinutes = null;
-  const stopsRemaining = null;
-  const nextStopName = "Calculating...";
-  const progressPercent = 0;
+  // Live bus speed
+const busSpeed = calculateBusSpeed(gpsPoints);
+
+// Bus current position in OSRM route
+const busRouteIndex = findNearestRouteIndex(
+  position,
+  fixedRoute
+);
+
+// Find student's selected boarding stop
+const boardingStopIndex = bus205Stops.findIndex(
+  (stop) =>
+    String(stop.id) === String(studentSetup?.boardingStop) ||
+    stop.name === studentSetup?.boardingStop
+);
+
+// Current next stop: first active stop, otherwise first pending stop
+const nextStopIndex = stopStatuses.findIndex(
+  (status) => status === "active"
+);
+
+const upcomingStopIndex =
+  nextStopIndex !== -1
+    ? nextStopIndex
+    : stopStatuses.findIndex((status) => status === "pending");
+
+const nextStopName =
+  upcomingStopIndex !== -1
+    ? bus205Stops[upcomingStopIndex].name
+    : "No upcoming stops";
+
+// Stops remaining until student's boarding stop
+const stopsRemaining =
+  boardingStopIndex >= 0
+    ? stopStatuses
+        .slice(0, boardingStopIndex + 1)
+        .filter((status) => status !== "done").length
+    : null;
+
+// Road distance from bus to student's boarding stop
+const targetRouteIndex =
+  boardingStopIndex >= 0
+    ? findNearestRouteIndex(
+        [
+          bus205Stops[boardingStopIndex].lat,
+          bus205Stops[boardingStopIndex].lng,
+        ],
+        fixedRoute
+      )
+    : -1;
+
+const remainingDistance =
+  busRouteIndex >= 0 && targetRouteIndex >= 0
+    ? getRouteDistance(
+        fixedRoute,
+        busRouteIndex,
+        targetRouteIndex
+      )
+    : null;
+
+// ETA in minutes
+const etaMinutes =
+  remainingDistance !== null &&
+  busSpeed !== null &&
+  busSpeed >= 5
+    ? Math.ceil(remainingDistance / ((busSpeed * 1000) / 60))
+    : null;
+
+// Route progress based on OSRM route distance
+const totalRouteDistance = getRouteDistance(
+  fixedRoute,
+  0,
+  fixedRoute.length - 1
+);
+
+const coveredRouteDistance =
+  busRouteIndex >= 0
+    ? getRouteDistance(fixedRoute, 0, busRouteIndex)
+    : null;
+
+const progressPercent =
+  totalRouteDistance > 0 && coveredRouteDistance !== null
+    ? Math.min(
+        100,
+        Math.max(
+          0,
+          (coveredRouteDistance / totalRouteDistance) * 100
+        )
+      )
+    : 0;
   // Only accepted GPS points are used for drawing the route
   const [gpsPoints, setGpsPoints] = useState([]);
 
@@ -704,22 +879,28 @@ const [stopStatuses, setStopStatuses] = useState(
             <div className="rm-sheet-handle"></div>
           </div>
 
-          {/* Live ETA and Next Stop */}
-          <div className="rm-eta-row">
-            <div className="rm-eta-left">
-              <h2>{busLocation ? `${etaMinutes ?? "--"} min` : "-- min"}</h2>
-              <p>Aapke stop tak</p>
-            </div>
+         {/* Live ETA, Speed and Next Stop */}
+<div className="rm-eta-row">
+  <div className="rm-eta-left">
+    <h2>
+      {etaMinutes !== null ? `${etaMinutes} min` : "-- min"}
+    </h2>
+    <p>To Your Stop</p>
 
-            <div className="rm-eta-right">
-              <strong>
-                {busLocation
-                  ? `${stopsRemaining ?? "--"} stop door`
-                  : "Waiting"}
-              </strong>
-              <p>Agla: {nextStopName ?? "Location ka intezar"}</p>
-            </div>
-          </div>
+    <small>
+      Speed: {busSpeed !== null ? `${busSpeed.toFixed(1)} km/h` : "Calculating..."}
+    </small>
+  </div>
+
+  <div className="rm-eta-right">
+    <strong>
+      {stopsRemaining !== null
+        ? `${stopsRemaining} stop door`
+        : "-- stop door"}
+    </strong>
+    <p>Next: {nextStopName}</p>
+  </div>
+</div>
 
           {/* Live Route Progress */}
           <div className="rm-progress-track">
