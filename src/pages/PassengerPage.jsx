@@ -341,7 +341,18 @@ const etaMinutes =
 
     socket.on("connect", handleConnect);
     socket.on("bus-location", handleBusLocation);
+const handleTripState = (data) => {
+  if (data.busId !== 101) return;
 
+  if (data.active && data.tripDirection) {
+    setTripDirection(data.tripDirection);
+    console.log("Current trip direction:", data.tripDirection);
+  } else {
+    console.log("Bus trip is currently stopped");
+  }
+};
+
+socket.on("trip-state", handleTripState);
     return () => {
       socket.off("connect", handleConnect);
       socket.off("bus-location", handleBusLocation);

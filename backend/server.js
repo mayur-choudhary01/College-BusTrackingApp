@@ -342,16 +342,7 @@ io.on("connection", (socket) => {
     console.log("User disconnected:", socket.id);
   });
 });
-const handleTripState = (data) => {
-  if (data.busId !== 101) return;
 
-  if (data.active && data.tripDirection) {
-    setTripDirection(data.tripDirection);
-    console.log("Current trip direction:", data.tripDirection);
-  } else {
-    console.log("Bus trip is currently stopped");
-  }
-};
 
 socket.on("trip-state", handleTripState);
 
