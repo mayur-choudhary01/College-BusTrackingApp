@@ -555,12 +555,13 @@ const [stopStatuses, setStopStatuses] = useState(
       <div className="rm-map-screen">
         {/* Untouched GpsPractise Map Component */}
         <div className="rm-map-container">
-          <GpsPractise
-            position={position}
-            gpsPoints={gpsPoints}
-            recenterSignal={recenterSignal}
-            onRouteLoaded={setFixedRoute}
-          />{" "}
+        <GpsPractise
+  position={position}
+  gpsPoints={gpsPoints}
+  recenterSignal={recenterSignal}
+  onRouteLoaded={setFixedRoute}
+  stopStatuses={stopStatuses}
+/>{" "}
         </div>
 
         {/* Floating Top Search Pill */}

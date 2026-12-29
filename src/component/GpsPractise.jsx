@@ -31,13 +31,23 @@ L.Icon.Default.mergeOptions({
     "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
 });
 
-// Numbered stop markers
-const createStopIcon = (number) =>
-  L.divIcon({
+// Numbered stop markers based on live stop status
+const createStopIcon = (number, status = "pending") => {
+  let background = "#2563eb";
+  let animationClass = "";
+
+  if (status === "reached") {
+    background = "#f59e0b";
+    animationClass = "stop-reached-blink";
+  } else if (status === "crossed") {
+    background = "#087a50";
+  }
+
+  return L.divIcon({
     className: "bus-stop-icon",
     html: `
-      <div style="
-        background:#2563eb;
+      <div class="stop-marker ${animationClass}" style="
+        background:${background};
         color:white;
         width:30px;
         height:30px;
@@ -53,6 +63,7 @@ const createStopIcon = (number) =>
     iconSize: [36, 36],
     iconAnchor: [18, 18],
   });
+};
 
 // OSRM road route
 async function getOSRMRoute(stops) {
@@ -133,9 +144,13 @@ function ChangeMapView({
     }
   }, [recenterSignal]);
 
-  return null;
+  return null;p
 }
-const GpsPractise = ({ position, gpsPoints = [],onRouteLoaded,  recenterSignal,
+const GpsPractise = ({   position,
+  gpsPoints = [],
+  onRouteLoaded,
+  recenterSignal,
+  stopStatuses = [],
  }) => {
   const [fixedRoute, setFixedRoute] = useState([]);
   const [directRoute, setDirectRoute] = useState([]);
@@ -205,7 +220,24 @@ setRouteStatus("Bus 205 route loaded successfully");
       <p>{routeStatus}</p>
 
      
+<style>
+  {`
+    @keyframes stopBlink {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 2px 7px #555;
+      }
+      50% {
+        transform: scale(1.2);
+        box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.25);
+      }
+    }
 
+    .stop-reached-blink {
+      animation: stopBlink 1s infinite;
+    }
+  `}
+</style>  
   
       <MapContainer
         center={[
@@ -250,20 +282,26 @@ setRouteStatus("Bus 205 route loaded successfully");
           />
         )}
 
-        {/* All 11 bus stops */}
-        {bus205Stops.map((stop) => (
-          <Marker
-            key={stop.id}
-            position={[stop.lat, stop.lng]}
-            icon={createStopIcon(stop.id)}
-          >
-            <Popup>
-              <strong>
-                Stop {stop.id}: {stop.name}
-              </strong>
-            </Popup>
-          </Marker>
-        ))}
+       {/* All 11 bus stops with live status */}
+{bus205Stops.map((stop, index) => {
+  const status = stopStatuses[index] || "pending";
+
+  return (
+    <Marker
+      key={stop.id}
+      position={[stop.lat, stop.lng]}
+      icon={createStopIcon(stop.id, status)}
+    >
+      <Popup>
+        <strong>
+          Stop {stop.id}: {stop.name}
+        </strong>
+        <br />
+        Status: {status}
+      </Popup>
+    </Marker>
+  );
+})}
 
         {/* Existing live GPS trail */}
         {routePath.length > 1 && (
