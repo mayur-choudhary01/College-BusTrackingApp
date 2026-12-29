@@ -344,7 +344,7 @@ io.on("connection", (socket) => {
 });
 
 
-socket.on("trip-state", handleTripState);
+
 
 // -----------------------------------
 // NATIVE ANDROID GPS API
