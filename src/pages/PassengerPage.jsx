@@ -37,7 +37,7 @@ function findNearestRouteIndex(position, route) {
       {
         latitude: lat,
         longitude: lng,
-      }
+      },
     );
 
     if (distance < minDistance) {
@@ -51,11 +51,7 @@ function findNearestRouteIndex(position, route) {
 
 // Distance along OSRM route between two route indexes
 function getRouteDistance(route, startIndex, endIndex) {
-  if (
-    !route?.length ||
-    startIndex < 0 ||
-    endIndex < 0
-  ) {
+  if (!route?.length || startIndex < 0 || endIndex < 0) {
     return null;
   }
 
@@ -73,7 +69,7 @@ function getRouteDistance(route, startIndex, endIndex) {
       {
         latitude: route[i + 1][0],
         longitude: route[i + 1][1],
-      }
+      },
     );
   }
 
@@ -92,8 +88,7 @@ function calculateBusSpeed(points) {
     const previous = recentPoints[i - 1];
     const current = recentPoints[i];
 
-    const timeDifference =
-      (current.timestamp - previous.timestamp) / 1000;
+    const timeDifference = (current.timestamp - previous.timestamp) / 1000;
 
     if (timeDifference <= 0 || timeDifference > 120) continue;
 
@@ -112,15 +107,15 @@ function calculateBusSpeed(points) {
 }
 
 function PassengerPage() {
-    const navigate = useNavigate();
-     const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-   const studentSetup = JSON.parse(
-    localStorage.getItem("studentSetup") || "null"
+  const studentSetup = JSON.parse(
+    localStorage.getItem("studentSetup") || "null",
   );
 
-const [screen, setScreen] = useState(
-    searchParams.get("tracking") === "true" ? "map" : "welcome"
+  const [screen, setScreen] = useState(
+    searchParams.get("tracking") === "true" ? "map" : "welcome",
   );
 
   const [busLocation, setBusLocation] = useState(null);
@@ -135,106 +130,89 @@ const [screen, setScreen] = useState(
   const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
   const [isSheetExpanded, setIsSheetExpanded] = useState(false);
   const [showBusInfo, setShowBusInfo] = useState(false);
-const [stopStatuses, setStopStatuses] = useState(
-  bus205Stops.map(() => "pending")
-);
-
-  // Temporary values - actual calculation next step mein
-  // Live bus speed
-const busSpeed = calculateBusSpeed(gpsPoints);
-
-// Bus current position in OSRM route
-const busRouteIndex = findNearestRouteIndex(
-  position,
-  fixedRoute
-);
-
-// Find student's selected boarding stop
-const boardingStopIndex = bus205Stops.findIndex(
-  (stop) =>
-    String(stop.id) === String(studentSetup?.boardingStop) ||
-    stop.name === studentSetup?.boardingStop
-);
-
-// Current next stop: first active stop, otherwise first pending stop
-const nextStopIndex = stopStatuses.findIndex(
-  (status) => status === "active"
-);
-
-const upcomingStopIndex =
-  nextStopIndex !== -1
-    ? nextStopIndex
-    : stopStatuses.findIndex((status) => status === "pending");
-
-const nextStopName =
-  upcomingStopIndex !== -1
-    ? bus205Stops[upcomingStopIndex].name
-    : "No upcoming stops";
-
-// Stops remaining until student's boarding stop
-const stopsRemaining =
-  boardingStopIndex >= 0
-    ? stopStatuses
-        .slice(0, boardingStopIndex + 1)
-        .filter((status) => status !== "done").length
-    : null;
-
-// Road distance from bus to student's boarding stop
-const targetRouteIndex =
-  boardingStopIndex >= 0
-    ? findNearestRouteIndex(
-        [
-          bus205Stops[boardingStopIndex].lat,
-          bus205Stops[boardingStopIndex].lng,
-        ],
-        fixedRoute
-      )
-    : -1;
-
-const remainingDistance =
-  busRouteIndex >= 0 && targetRouteIndex >= 0
-    ? getRouteDistance(
-        fixedRoute,
-        busRouteIndex,
-        targetRouteIndex
-      )
-    : null;
-
-// ETA in minutes
-const etaMinutes =
-  remainingDistance !== null &&
-  busSpeed !== null &&
-  busSpeed >= 5
-    ? Math.ceil(remainingDistance / ((busSpeed * 1000) / 60))
-    : null;
-
-// Route progress based on OSRM route distance
-const totalRouteDistance = getRouteDistance(
-  fixedRoute,
-  0,
-  fixedRoute.length - 1
-);
-
-const coveredRouteDistance =
-  busRouteIndex >= 0
-    ? getRouteDistance(fixedRoute, 0, busRouteIndex)
-    : null;
-
-const progressPercent =
-  totalRouteDistance > 0 && coveredRouteDistance !== null
-    ? Math.min(
-        100,
-        Math.max(
-          0,
-          (coveredRouteDistance / totalRouteDistance) * 100
-        )
-      )
-    : 0;
-  // Only accepted GPS points are used for drawing the route
+  const [stopStatuses, setStopStatuses] = useState(
+    bus205Stops.map(() => "pending"),
+  );
   const [gpsPoints, setGpsPoints] = useState([]);
 
   const lastAcceptedGpsRef = useRef(null);
   const pendingGpsRef = useRef(null);
+  // Temporary values - actual calculation next step mein
+  // Live bus speed
+  const busSpeed = calculateBusSpeed(gpsPoints);
+
+  // Bus current position in OSRM route
+  const busRouteIndex = findNearestRouteIndex(position, fixedRoute);
+
+  // Find student's selected boarding stop
+  const boardingStopIndex = bus205Stops.findIndex(
+    (stop) =>
+      String(stop.id) === String(studentSetup?.boardingStop) ||
+      stop.name === studentSetup?.boardingStop,
+  );
+
+  // Current next stop: first active stop, otherwise first pending stop
+  const nextStopIndex = stopStatuses.findIndex((status) => status === "active");
+
+  const upcomingStopIndex =
+    nextStopIndex !== -1
+      ? nextStopIndex
+      : stopStatuses.findIndex((status) => status === "pending");
+
+  const nextStopName =
+    upcomingStopIndex !== -1
+      ? bus205Stops[upcomingStopIndex].name
+      : "No upcoming stops";
+
+  // Stops remaining until student's boarding stop
+  const stopsRemaining =
+    boardingStopIndex >= 0
+      ? stopStatuses
+          .slice(0, boardingStopIndex + 1)
+          .filter((status) => status !== "done").length
+      : null;
+
+  // Road distance from bus to student's boarding stop
+  const targetRouteIndex =
+    boardingStopIndex >= 0
+      ? findNearestRouteIndex(
+          [
+            bus205Stops[boardingStopIndex].lat,
+            bus205Stops[boardingStopIndex].lng,
+          ],
+          fixedRoute,
+        )
+      : -1;
+
+  const remainingDistance =
+    busRouteIndex >= 0 && targetRouteIndex >= 0
+      ? getRouteDistance(fixedRoute, busRouteIndex, targetRouteIndex)
+      : null;
+
+  // ETA in minutes
+  const etaMinutes =
+    remainingDistance !== null && busSpeed !== null && busSpeed >= 5
+      ? Math.ceil(remainingDistance / ((busSpeed * 1000) / 60))
+      : null;
+
+  // Route progress based on OSRM route distance
+  const totalRouteDistance = getRouteDistance(
+    fixedRoute,
+    0,
+    fixedRoute.length - 1,
+  );
+
+  const coveredRouteDistance =
+    busRouteIndex >= 0 ? getRouteDistance(fixedRoute, 0, busRouteIndex) : null;
+
+  const progressPercent =
+    totalRouteDistance > 0 && coveredRouteDistance !== null
+      ? Math.min(
+          100,
+          Math.max(0, (coveredRouteDistance / totalRouteDistance) * 100),
+        )
+      : 0;
+  // Only accepted GPS points are used for drawing the route
 
 
   useEffect(() => {
@@ -244,8 +222,6 @@ const progressPercent =
 
     const handleBusLocation = (data) => {
       console.log("Passenger received:", data);
-
-      
 
       // 1. Coordinates validation
       if (!Number.isFinite(data.latitude) || !Number.isFinite(data.longitude)) {
@@ -264,8 +240,6 @@ const progressPercent =
         console.log("GPS rejected:", accuracy);
         return;
       }
-
-     
 
       // 5. GPS point creation
       const gpsPoint = {
@@ -341,38 +315,38 @@ const progressPercent =
     }
   };
   useEffect(() => {
-  const handleStopReached = (event) => {
-    if (event.busId !== 101) return;
+    const handleStopReached = (event) => {
+      if (event.busId !== 101) return;
 
-    console.log("Stop reached:", event);
+      console.log("Stop reached:", event);
 
-    setStopStatuses((prev) =>
-      prev.map((status, index) =>
-        index === event.stopIndex ? "active" : status
-      )
-    );
-  };
+      setStopStatuses((prev) =>
+        prev.map((status, index) =>
+          index === event.stopIndex ? "active" : status,
+        ),
+      );
+    };
 
-  const handleStopCrossed = (event) => {
-    if (event.busId !== 101) return;
+    const handleStopCrossed = (event) => {
+      if (event.busId !== 101) return;
 
-    console.log("Stop crossed:", event);
+      console.log("Stop crossed:", event);
 
-    setStopStatuses((prev) =>
-      prev.map((status, index) =>
-        index === event.stopIndex ? "done" : status
-      )
-    );
-  };
+      setStopStatuses((prev) =>
+        prev.map((status, index) =>
+          index === event.stopIndex ? "done" : status,
+        ),
+      );
+    };
 
-  socket.on("stop-reached", handleStopReached);
-  socket.on("stop-crossed", handleStopCrossed);
+    socket.on("stop-reached", handleStopReached);
+    socket.on("stop-crossed", handleStopCrossed);
 
-  return () => {
-    socket.off("stop-reached", handleStopReached);
-    socket.off("stop-crossed", handleStopCrossed);
-  };
-}, []);
+    return () => {
+      socket.off("stop-reached", handleStopReached);
+      socket.off("stop-crossed", handleStopCrossed);
+    };
+  }, []);
 
   // Yahan se apna existing return (...) aur complete UI same rakho.
 
@@ -707,10 +681,9 @@ const progressPercent =
 
           {/* Bottom Button & Footer */}
           <div className="rm-footer-area">
-<button
-  className="rm-start-btn"
-  onClick={() => navigate("/setup")}
->              <span>Start Tracking</span>
+            <button className="rm-start-btn" onClick={() => navigate("/setup")}>
+              {" "}
+              <span>Start Tracking</span>
               <span className="rm-btn-arrow">→</span>
             </button>
             <p className="rm-footer-text">
@@ -730,13 +703,13 @@ const progressPercent =
       <div className="rm-map-screen">
         {/* Untouched GpsPractise Map Component */}
         <div className="rm-map-container">
-        <GpsPractise
-  position={position}
-  gpsPoints={gpsPoints}
-  recenterSignal={recenterSignal}
-  onRouteLoaded={setFixedRoute}
-  stopStatuses={stopStatuses}
-/>{" "}
+          <GpsPractise
+            position={position}
+            gpsPoints={gpsPoints}
+            recenterSignal={recenterSignal}
+            onRouteLoaded={setFixedRoute}
+            stopStatuses={stopStatuses}
+          />{" "}
         </div>
 
         {/* Floating Top Search Pill */}
@@ -879,28 +852,29 @@ const progressPercent =
             <div className="rm-sheet-handle"></div>
           </div>
 
-         {/* Live ETA, Speed and Next Stop */}
-<div className="rm-eta-row">
-  <div className="rm-eta-left">
-    <h2>
-      {etaMinutes !== null ? `${etaMinutes} min` : "-- min"}
-    </h2>
-    <p>To Your Stop</p>
+          {/* Live ETA, Speed and Next Stop */}
+          <div className="rm-eta-row">
+            <div className="rm-eta-left">
+              <h2>{etaMinutes !== null ? `${etaMinutes} min` : "-- min"}</h2>
+              <p>To Your Stop</p>
 
-    <small>
-      Speed: {busSpeed !== null ? `${busSpeed.toFixed(1)} km/h` : "Calculating..."}
-    </small>
-  </div>
+              <small>
+                Speed:{" "}
+                {busSpeed !== null
+                  ? `${busSpeed.toFixed(1)} km/h`
+                  : "Calculating..."}
+              </small>
+            </div>
 
-  <div className="rm-eta-right">
-    <strong>
-      {stopsRemaining !== null
-        ? `${stopsRemaining} stop door`
-        : "-- stop door"}
-    </strong>
-    <p>Next: {nextStopName}</p>
-  </div>
-</div>
+            <div className="rm-eta-right">
+              <strong>
+                {stopsRemaining !== null
+                  ? `${stopsRemaining} stop door`
+                  : "-- stop door"}
+              </strong>
+              <p>Next: {nextStopName}</p>
+            </div>
+          </div>
 
           {/* Live Route Progress */}
           <div className="rm-progress-track">
