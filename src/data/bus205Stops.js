@@ -68,9 +68,9 @@ export const bus205Stops = [
   },
 ];
 
-// Route points: intermediate road waypoints, not passenger stops
-export const bus205RoutePoints = [
-  ...bus205Stops,
+// College / Acropolis route waypoints
+// These are not passenger stops.
+export const bus205CollegeWaypoints = [
   {
     id: 12,
     name: "BOI Bank",
@@ -92,13 +92,47 @@ export const bus205RoutePoints = [
   {
     id: 15,
     name: "Acropolis Bus Entry",
-    lat: 22.818222406397087,
-    lng: 75.94409054723299,
+    lat: 22.81815759974722,
+    lng: 75.94387926711183,
   },
   {
     id: 16,
     name: "Acropolis Bus Ground",
-    lat: 22.81876697461862,
-    lng: 75.94390875181185,
+    lat: 22.818642885254796,
+    lng: 75.94402937872559,
   },
 ];
+
+// Morning: Maruti Nagar -> College
+export const morningStops = [...bus205Stops];
+
+// Evening: College -> Hotel Radisson -> Vijay Nagar
+// -> Bapat Chouraha -> Maruti Nagar -> ... -> Heera Nagar
+export const eveningStops = [
+  bus205Stops[10], // 11 - Hotel Radisson
+  bus205Stops[9],  // 10 - Vijay Nagar
+  bus205Stops[8],  // 9 - Bapat Chouraha
+  bus205Stops[0],  // 1 - Maruti Nagar
+  bus205Stops[1],  // 2 - Sanger Square
+  bus205Stops[2],  // 3 - ITI Chouraha
+  bus205Stops[3],  // 4 - Gori Nagar
+  bus205Stops[4],  // 5 - Devnarayan
+  bus205Stops[5],  // 6 - Sawariya Sweets
+  bus205Stops[6],  // 7 - MR 10
+  bus205Stops[7],  // 8 - Heera Nagar
+];
+
+// Complete Morning OSRM waypoint order
+export const morningRoutePoints = [
+  ...morningStops,
+  ...bus205CollegeWaypoints,
+];
+
+// Complete Evening OSRM waypoint order
+export const eveningRoutePoints = [
+  ...[...bus205CollegeWaypoints].reverse(),
+  ...eveningStops,
+];
+
+// Keep old export working for existing components
+export const bus205RoutePoints = morningRoutePoints;

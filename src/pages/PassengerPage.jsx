@@ -3,7 +3,11 @@ import GpsPractise from "../component/GpsPractise";
 import socket from "../socket";
 import "./passengerPage.css";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { bus205Stops } from "../data/bus205Stops";
+import {
+  bus205Stops,
+  morningStops,
+  eveningStops,
+} from "../data/bus205Stops";
 function getDistanceInMeters(point1, point2) {
   const R = 6371000;
 
@@ -113,7 +117,12 @@ function PassengerPage() {
   const studentSetup = JSON.parse(
     localStorage.getItem("studentSetup") || "null",
   );
+  const [tripDirection, setTripDirection] = useState("morning");
+// Abhi testing ke liye evening.
+// Baad mein ye direction Driver App/backend se aayegi.
 
+const activeStops =
+  tripDirection === "evening" ? eveningStops : morningStops;
   const [screen, setScreen] = useState(
     searchParams.get("tracking") === "true" ? "map" : "welcome",
   );
@@ -144,55 +153,99 @@ function PassengerPage() {
   // Bus current position in OSRM route
   const busRouteIndex = findNearestRouteIndex(position, fixedRoute);
 
-  // Find student's selected boarding stop
-  const boardingStopIndex = bus205Stops.findIndex(
-    (stop) =>
-      String(stop.id) === String(studentSetup?.boardingStop) ||
-      stop.name === studentSetup?.boardingStop,
+// Student ka selected boarding stop (original ID ke basis par)
+const boardingStop = bus205Stops.find(
+  (stop) =>
+    String(stop.id) === String(studentSetup?.boardingStop) ||
+    stop.name === studentSetup?.boardingStop
+);
+
+// Current direction mein boarding stop ka index
+const boardingSequenceIndex = boardingStop
+  ? activeStops.findIndex((stop) => stop.id === boardingStop.id)
+  : -1;
+
+// Current direction ke stop statuses
+const activeStopStatuses = activeStops.map((stop) => {
+  const canonicalIndex = bus205Stops.findIndex(
+    (item) => item.id === stop.id
   );
 
- // Find the last stop crossed by the bus
-const lastCrossedStopIndex = stopStatuses.lastIndexOf("done");
+  return stopStatuses[canonicalIndex] || "pending";
+});
 
-// Next stop is the stop after the last crossed stop
-const nextStopIndex = lastCrossedStopIndex + 1;
+// Last crossed stop in current direction
+const lastCrossedStopIndex =
+  activeStopStatuses.lastIndexOf("done");
+
+// Currently active stop
+const activeStopIndex =
+  activeStopStatuses.findIndex((status) => status === "active");
+
+// Next stop after active/crossed stop
+const nextStopIndex =
+  activeStopIndex !== -1
+    ? activeStopIndex + 1
+    : lastCrossedStopIndex + 1;
 
 const nextStopName =
-  nextStopIndex < bus205Stops.length
-    ? bus205Stops[nextStopIndex].name
+  nextStopIndex < activeStops.length
+    ? activeStops[nextStopIndex].name
     : "No upcoming stops";
 
-  // Stops remaining until student's boarding stop
-  const stopsRemaining =
-    boardingStopIndex >= 0
-      ? stopStatuses
-          .slice(0, boardingStopIndex + 1)
-          .filter((status) => status !== "done").length
-      : null;
+// Check whether student's boarding stop is already crossed
+const boardingStopStatus =
+  boardingSequenceIndex >= 0
+    ? activeStopStatuses[boardingSequenceIndex]
+    : null;
 
-  // Road distance from bus to student's boarding stop
-  const targetRouteIndex =
-    boardingStopIndex >= 0
-      ? findNearestRouteIndex(
-          [
-            bus205Stops[boardingStopIndex].lat,
-            bus205Stops[boardingStopIndex].lng,
-          ],
-          fixedRoute,
-        )
-      : -1;
+const boardingStopPassed =
+  boardingSequenceIndex >= 0 &&
+  (
+    boardingStopStatus === "done" ||
+    boardingSequenceIndex < nextStopIndex
+  );
 
-  const remainingDistance =
-    busRouteIndex >= 0 && targetRouteIndex >= 0
-      ? getRouteDistance(fixedRoute, busRouteIndex, targetRouteIndex)
-      : null;
+// Remaining stops until student's boarding stop
+const stopsRemaining =
+  boardingSequenceIndex >= 0 && !boardingStopPassed
+    ? activeStops
+        .slice(nextStopIndex, boardingSequenceIndex + 1)
+        .filter((stop) => {
+          const index = bus205Stops.findIndex(
+            (item) => item.id === stop.id
+          );
 
-  // ETA in minutes
-  const etaMinutes =
-    remainingDistance !== null && busSpeed !== null && busSpeed >= 5
-      ? Math.ceil(remainingDistance / ((busSpeed * 1000) / 60))
-      : null;
+          return stopStatuses[index] !== "done";
+        }).length
+    : null;
 
+// Target stop's route position
+const targetRouteIndex =
+  boardingStop && !boardingStopPassed
+    ? findNearestRouteIndex(
+        [boardingStop.lat, boardingStop.lng],
+        fixedRoute
+      )
+    : -1;
+
+// Remaining road distance (only if target is ahead)
+const remainingDistance =
+  busRouteIndex >= 0 &&
+  targetRouteIndex >= 0 &&
+  busRouteIndex <= targetRouteIndex
+    ? getRouteDistance(fixedRoute, busRouteIndex, targetRouteIndex)
+    : null;
+
+// ETA in minutes
+const etaMinutes =
+  remainingDistance !== null &&
+  busSpeed !== null &&
+  busSpeed >= 5
+    ? Math.ceil(
+        remainingDistance / ((busSpeed * 1000) / 60)
+      )
+    : null; 
   // Route progress based on OSRM route distance
   const totalRouteDistance = getRouteDistance(
     fixedRoute,
@@ -295,10 +348,16 @@ const nextStopName =
     };
   }, []);
 
-  const stopsList = bus205Stops.map((stop, index) => ({
+ const stopsList = activeStops.map((stop) => {
+  const canonicalIndex = bus205Stops.findIndex(
+    (item) => item.id === stop.id
+  );
+
+  return {
     ...stop,
-    status: stopStatuses[index],
-  }));
+    status: stopStatuses[canonicalIndex],
+  };
+});
 
   const handleShare = () => {
     const text = busLocation
@@ -702,12 +761,13 @@ const nextStopName =
         {/* Untouched GpsPractise Map Component */}
         <div className="rm-map-container">
           <GpsPractise
-            position={position}
-            gpsPoints={gpsPoints}
-            recenterSignal={recenterSignal}
-            onRouteLoaded={setFixedRoute}
-            stopStatuses={stopStatuses}
-          />{" "}
+  position={position}
+  gpsPoints={gpsPoints}
+  recenterSignal={recenterSignal}
+  onRouteLoaded={setFixedRoute}
+  stopStatuses={stopStatuses}
+  tripDirection={tripDirection}
+/>{" "}
         </div>
 
         {/* Floating Top Search Pill */}

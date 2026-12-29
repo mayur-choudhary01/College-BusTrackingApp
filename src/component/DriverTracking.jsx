@@ -1,12 +1,12 @@
-
 import { useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { Geolocation } from "@capacitor/geolocation";
+import socket from "../socket";
 import "./DriverTracking.css";
-
 const LocationService = registerPlugin("LocationService");
 
 function DriverTracking() {
+    const [tripDirection, setTripDirection] = useState("morning");
     const [tracking, setTracking] = useState(false);
     const [error, setError] = useState("");
     const [starting, setStarting] = useState(false);
@@ -58,7 +58,10 @@ function DriverTracking() {
             const result = await LocationService.start();
 
             console.log("NATIVE SERVICE:", result);
-
+socket.emit("trip-start", {
+    busId: 101,
+    tripDirection,
+});
             setTracking(true);
 
             console.log("NATIVE GPS TRACKING STARTED");
@@ -79,7 +82,9 @@ function DriverTracking() {
             const result = await LocationService.stop();
 
             console.log("NATIVE SERVICE STOPPED:", result);
-
+socket.emit("trip-stop", {
+    busId: 101,
+});
             setTracking(false);
 
         } catch (err) {
@@ -125,7 +130,31 @@ function DriverTracking() {
                     <p>CURRENT ROUTE UPDATE</p>
                     <h3>Crossed Vijay Nagar</h3>
                 </section>
+<section className="direction-section">
+    <h3>Select Trip Direction</h3>
 
+    <div className="direction-options">
+        <button
+            className={tripDirection === "morning" ? "direction-active" : ""}
+            onClick={() => setTripDirection("morning")}
+            disabled={tracking || starting}
+        >
+            ☀️ Morning
+        </button>
+
+        <button
+            className={tripDirection === "evening" ? "direction-active" : ""}
+            onClick={() => setTripDirection("evening")}
+            disabled={tracking || starting}
+        >
+            🌙 Evening
+        </button>
+    </div>
+
+    <p>
+        Selected: {tripDirection === "morning" ? "Morning Route" : "Evening Route"}
+    </p>
+</section>
                 <section className="trip-control">
                     <button
                         className={tracking ? "stop-button" : "start-button"}

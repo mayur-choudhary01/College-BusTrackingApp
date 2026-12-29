@@ -37,10 +37,15 @@ const io = new Server(server, {
 // busId 101 -> Bus 205 official stops.
 // Later this mapping will come from MongoDB.
 
+const eveningStopIds = [11, 10, 9, 1, 2, 3, 4, 5, 6, 7, 8];
+
 const busRoutes = {
   101: {
     routeId: "205",
-    stops: bus205Stops,
+    morningStops: bus205Stops,
+    eveningStops: eveningStopIds.map((id) =>
+      bus205Stops.find((stop) => stop.id === id)
+    ),
   },
 };
 
@@ -78,6 +83,8 @@ function getDistanceInMeters(point1, point2) {
 function getBusTrackingState(busId) {
   if (!busTrackingStates.has(busId)) {
     busTrackingStates.set(busId, {
+      active: false,
+      tripDirection: null,
       currentStopIndex: 0,
       phase: "upcoming",
       nearStopCount: 0,
@@ -96,27 +103,26 @@ function detectBusStop(locationData) {
   const { busId, latitude, longitude, accuracy } = locationData;
 
   const route = busRoutes[busId];
-
-  // Ignore buses without configured routes.
   if (!route) return;
-
-  // Ignore inaccurate GPS for stop detection.
-  if (!Number.isFinite(accuracy) || accuracy > 25) {
-    return;
-  }
 
   const state = getBusTrackingState(busId);
 
-  const currentStop = route.stops[state.currentStopIndex];
+  // Stop detection only during an active trip
+  if (!state.active || !state.tripDirection) return;
 
-  // All official stops completed.
+  if (!Number.isFinite(accuracy) || accuracy > 25) return;
+
+  const stops =
+    state.tripDirection === "evening"
+      ? route.eveningStops
+      : route.morningStops;
+
+  const currentStop = stops[state.currentStopIndex];
+
   if (!currentStop) return;
 
   const distance = getDistanceInMeters(
-    {
-      latitude,
-      longitude,
-    },
+    { latitude, longitude },
     {
       latitude: currentStop.lat,
       longitude: currentStop.lng,
@@ -124,13 +130,10 @@ function detectBusStop(locationData) {
   );
 
   console.log(
-    `Bus ${busId} | ${currentStop.name} | Distance: ${distance.toFixed(1)}m`
+    `Bus ${busId} | ${state.tripDirection} | ${currentStop.name} | ${distance.toFixed(1)}m`
   );
 
-  // -----------------------------------
   // UPCOMING -> REACHED
-  // -----------------------------------
-
   if (state.phase === "upcoming") {
     if (distance <= 40) {
       state.nearStopCount += 1;
@@ -138,16 +141,21 @@ function detectBusStop(locationData) {
       state.nearStopCount = 0;
     }
 
-    // Two consecutive accurate readings.
     if (state.nearStopCount >= 2) {
       state.phase = "reached";
 
       const eventData = {
         busId,
         routeId: route.routeId,
+        tripDirection: state.tripDirection,
         stopId: currentStop.id,
         stopName: currentStop.name,
-        stopIndex: state.currentStopIndex,
+
+        // Canonical index: original bus205Stops order
+        stopIndex: route.morningStops.findIndex(
+          (stop) => stop.id === currentStop.id
+        ),
+
         status: "reached",
         distance: Number(distance.toFixed(1)),
         timestamp: Date.now(),
@@ -159,17 +167,20 @@ function detectBusStop(locationData) {
     }
   }
 
-  // -----------------------------------
   // REACHED -> CROSSED
-  // -----------------------------------
-
   else if (state.phase === "reached" && distance >= 60) {
     const eventData = {
       busId,
       routeId: route.routeId,
+      tripDirection: state.tripDirection,
       stopId: currentStop.id,
       stopName: currentStop.name,
-      stopIndex: state.currentStopIndex,
+
+      // Canonical index: original bus205Stops order
+      stopIndex: route.morningStops.findIndex(
+        (stop) => stop.id === currentStop.id
+      ),
+
       status: "crossed",
       distance: Number(distance.toFixed(1)),
       timestamp: Date.now(),
@@ -179,12 +190,11 @@ function detectBusStop(locationData) {
 
     io.emit("stop-crossed", eventData);
 
-    // Move to next official stop.
     state.currentStopIndex += 1;
     state.phase = "upcoming";
     state.nearStopCount = 0;
 
-    const nextStop = route.stops[state.currentStopIndex];
+    const nextStop = stops[state.currentStopIndex];
 
     if (nextStop) {
       console.log("NEXT STOP:", nextStop.name);
@@ -193,7 +203,6 @@ function detectBusStop(locationData) {
     }
   }
 }
-
 // -----------------------------------
 // COMMON LOCATION PROCESSOR
 // -----------------------------------
@@ -247,9 +256,82 @@ function processBusLocation(data) {
 // -----------------------------------
 // SOCKET.IO CONNECTION
 // -----------------------------------
-
 io.on("connection", (socket) => {
   console.log("User connected:", socket.id);
+
+  // Send current trip status to newly connected passengers
+  const state = getBusTrackingState(101);
+
+  socket.emit("trip-state", {
+    busId: 101,
+    active: state.active,
+    tripDirection: state.tripDirection,
+  });
+
+  // DRIVER STARTS TRIP
+  socket.on("trip-start", (data) => {
+    const busId = Number(data?.busId);
+    const direction = data?.tripDirection;
+
+    if (!busRoutes[busId]) return;
+
+    if (!["morning", "evening"].includes(direction)) {
+      console.log("Invalid trip direction:", direction);
+      return;
+    }
+
+    const state = getBusTrackingState(busId);
+
+    if (state.active) {
+      console.log("Trip already active:", busId);
+      return;
+    }
+
+    state.active = true;
+    state.tripDirection = direction;
+    state.currentStopIndex = 0;
+    state.phase = "upcoming";
+    state.nearStopCount = 0;
+    state.lastTimestamp = null;
+
+    const eventData = {
+      busId,
+      active: true,
+      tripDirection: direction,
+      timestamp: Date.now(),
+    };
+
+    console.log("TRIP STARTED:", eventData);
+
+    io.emit("trip-state", eventData);
+  });
+
+  // DRIVER STOPS TRIP
+  socket.on("trip-stop", (data) => {
+    const busId = Number(data?.busId);
+
+    if (!busRoutes[busId]) return;
+
+    const state = getBusTrackingState(busId);
+
+    state.active = false;
+    state.tripDirection = null;
+    state.currentStopIndex = 0;
+    state.phase = "upcoming";
+    state.nearStopCount = 0;
+    state.lastTimestamp = null;
+
+    const eventData = {
+      busId,
+      active: false,
+      tripDirection: null,
+      timestamp: Date.now(),
+    };
+
+    console.log("TRIP STOPPED:", eventData);
+
+    io.emit("trip-state", eventData);
+  });
 
   socket.on("bus-location", (data) => {
     console.log("Socket GPS received:", data);
@@ -260,6 +342,18 @@ io.on("connection", (socket) => {
     console.log("User disconnected:", socket.id);
   });
 });
+const handleTripState = (data) => {
+  if (data.busId !== 101) return;
+
+  if (data.active && data.tripDirection) {
+    setTripDirection(data.tripDirection);
+    console.log("Current trip direction:", data.tripDirection);
+  } else {
+    console.log("Bus trip is currently stopped");
+  }
+};
+
+socket.on("trip-state", handleTripState);
 
 // -----------------------------------
 // NATIVE ANDROID GPS API
